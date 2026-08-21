@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dependency Inversion Principle (DIP) — my-notes</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <button class="icon-btn" id="menu-toggle" type="button" aria-label="Toggle menu">☰</button>
+  <a class="brand" href="../index.html">my<span>-notes</span></a>
+  <span class="crumb">SOLID &rsaquo; Dependency Inversion Principle</span>
+  <span class="spacer"></span>
+  <button class="icon-btn" id="theme-toggle" type="button">☾ Dark</button>
+</header>
+
+<div class="layout">
+<nav class="sidebar">
+  <h4>SOLID</h4>
+  <ul>
+    <li><a href="index.html">Overview &amp; Combined Test</a></li>
+    <li><a href="srp.html">S — Single Responsibility</a></li>
+    <li><a href="ocp.html">O — Open/Closed</a></li>
+    <li><a href="lsp.html">L — Liskov Substitution</a></li>
+    <li><a href="isp.html">I — Interface Segregation</a></li>
+    <li><a href="dip.html" class="current">D — Dependency Inversion</a></li>
+  </ul>
+
+  <h4>On this page</h4>
+  <ul class="toc">
+    <li><a href="#what-is-it">1. What Is It?</a></li>
+    <li><a href="#simple-words">2. In Very Simple Words</a></li>
+    <li><a href="#analogy">3. Real-Life Analogy</a></li>
+    <li><a href="#why">4. Why Does It Exist?</a></li>
+    <li><a href="#core">5. Core Concept</a></li>
+    <li><a href="#diagram">6. Transition Diagram</a></li>
+    <li><a href="#walkthrough" class="sub">↳ Visual Walkthrough</a></li>
+    <li><a href="#simple-example">7. Simple Example</a></li>
+    <li><a href="#java-example">8. Java Example</a></li>
+    <li><a href="#bad-design">9. Bad Design</a></li>
+    <li><a href="#improved-design">10. Improved Design</a></li>
+    <li><a href="#transition">11. How the Design Changed</a></li>
+    <li><a href="#real-world">12. Real-World Usage</a></li>
+    <li><a href="#mistakes">13. Common Mistakes</a></li>
+    <li><a href="#misconceptions">14. Common Misconceptions</a></li>
+    <li><a href="#interview-questions">15. Interview Questions</a></li>
+    <li><a href="#interview-answer">16. Interview Answer</a></li>
+    <li><a href="#quick-revision">17. Quick Revision</a></li>
+    <li><a href="#deep-revision">18. Deep Revision</a></li>
+    <li><a href="#related">19. Related Topics</a></li>
+    <li><a href="#test">20. Knowledge Test</a></li>
+    <li><a href="#review">21. Test Review</a></li>
+  </ul>
+</nav>
+
+<main class="content">
+
+<h1>Dependency Inversion Principle</h1>
+<p class="lede">The “D” in SOLID. Business rules should not be nailed to a specific database, mail server, or framework.</p>
+
+<div class="canonical">
+  <span class="note-title">Canonical meaning — use this definition everywhere</span>
+  <p>High-level modules should not depend on low-level modules. <b>Both should depend on abstractions.</b> And abstractions should not depend on details — details should depend on abstractions.</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="what-is-it"><span class="section-num">1.</span> What Is It?</h2>
+
+<p>Three terms have to be clear before the definition makes any sense.</p>
+
+<div class="term">
+  <p><b>High-level module</b> means the code that holds the business rules — what your application is <i>about</i>. Example: “an order must be validated, saved, and the customer notified”.</p>
+</div>
+
+<div class="term">
+  <p><b>Low-level module</b> means the technical detail that does the work. Example: the JDBC code that writes a row into MySQL, or the SMTP code that sends the mail.</p>
+</div>
+
+<div class="term">
+  <p><b>Abstraction</b> means an interface that describes <i>what</i> is needed without saying <i>how</i> it is done — <code>OrderRepository</code>, <code>EmailSender</code>.</p>
+</div>
+
+<p>DIP says the important code (business rules) should not reach down and grab the technical code directly. Both sides should meet in the middle, at an interface.</p>
+
+<!-- ===================================================== -->
+<h2 id="simple-words"><span class="section-num">2.</span> In Very Simple Words</h2>
+
+<p>Your business logic should talk to an interface, and somebody else should hand it the real implementation.</p>
+
+<p>The moment you write <code>new MySqlOrderRepository()</code> inside your service, that service is married to MySQL. You cannot test it without a database, you cannot swap the database, and a change to the JDBC code can break your business logic. Take the <code>new</code> out and accept the dependency from outside, and all three problems disappear.</p>
+
+<div class="note">
+  <span class="note-title">The smell to look for</span>
+  <p><code>new SomeConcreteThing()</code> inside a class that is supposed to hold business rules — especially anything that touches a database, network, file system, clock, or mail server.</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="analogy"><span class="section-num">3.</span> Real-Life Analogy</h2>
+
+<p>Think about a car and its tyres.</p>
+
+<p>A car does not come welded to one specific brand of tyre. Instead, the car manufacturer publishes a specification: this wheel size, this bolt pattern. Any tyre that matches the spec can be fitted. When one tyre wears out, you replace that tyre — you do not replace the car.</p>
+
+<p>Now notice <b>who defines the specification</b>. The car company does, based on what the car needs. Tyre manufacturers build to that spec. The important part (the car) does not adapt itself to a particular tyre brand — the tyre brands adapt to the car.</p>
+
+<p>That direction is exactly what the word <b>inversion</b> means. Normally you would expect the thing that uses something to depend on it. Here the arrow is flipped: the detail depends on the specification defined for the benefit of the important code.</p>
+
+<p><b>Connect it to code.</b> The car is your business logic. The specification is the interface — and it belongs with the business logic, because it exists to serve the business logic’s needs. The tyres are <code>MySqlOrderRepository</code>, <code>PostgresOrderRepository</code>, <code>InMemoryOrderRepository</code>. You swap one for another without touching the car.</p>
+
+<!-- ===================================================== -->
+<h2 id="why"><span class="section-num">4.</span> Why Does It Exist?</h2>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Problem</th><th>What it feels like in real work</th></tr>
+  <tr>
+    <td>Untestable business logic</td>
+    <td>To unit-test a discount rule you must start MySQL, because the service constructs a repository in its constructor.</td>
+  </tr>
+  <tr>
+    <td>Locked-in technology</td>
+    <td>“Move from SMTP to SendGrid” turns into a change across forty service classes.</td>
+  </tr>
+  <tr>
+    <td>Slow, fragile tests</td>
+    <td>Every test hits a real database, so the suite takes twenty minutes and fails randomly.</td>
+  </tr>
+  <tr>
+    <td>Business rules polluted by plumbing</td>
+    <td>The class that decides whether an order is valid is full of <code>PreparedStatement</code> and <code>SQLException</code>.</td>
+  </tr>
+  <tr>
+    <td>Changes flow the wrong way</td>
+    <td>A change in a low-level detail (a column rename) forces edits to the most valuable code in the system.</td>
+  </tr>
+</table>
+</div>
+
+<p>DIP’s payoff: <b>your most valuable code stops depending on your most replaceable code.</b></p>
+
+<!-- ===================================================== -->
+<h2 id="core"><span class="section-num">5.</span> Core Concept</h2>
+
+<h3>What exactly gets “inverted”</h3>
+
+<p>Without DIP, the dependency arrow points from the important code down to the detail:</p>
+<pre><code>OrderService  ──────────►  MySqlOrderRepository</code></pre>
+
+<p>With DIP, both point at the abstraction, and the low-level arrow now points <i>upward</i>:</p>
+<pre><code>OrderService  ──────────►  «interface» OrderRepository
+                                    ▲
+                                    │  implements
+                           MySqlOrderRepository</code></pre>
+
+<p>The dependency of the detail on the business logic’s interface is the inversion. Nothing was reversed at runtime — <code>OrderService</code> still calls into the repository. What flipped is the <b>compile-time / source-code</b> dependency, and that is the one that decides who can break whom.</p>
+
+<h3>Who owns the interface — the part people miss</h3>
+
+<div class="note warn">
+  <span class="note-title">Important nuance</span>
+  <p>The interface belongs to the <b>high-level module</b>, not to the implementation. <code>OrderRepository</code> lives in the domain package next to <code>OrderService</code>, and the MySQL class in an infrastructure package implements it.</p>
+  <p>If you put <code>OrderRepository</code> in the persistence package and shape it around JDBC (<code>ResultSet executeQuery(String sql)</code>), you have added an interface without inverting anything. The abstraction now depends on the details, which the second half of the definition explicitly forbids.</p>
+</div>
+
+<h3>DIP is not DI — the interview trap</h3>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Term</th><th>What it is</th></tr>
+  <tr>
+    <td><b>DIP</b><br>Dependency Inversion Principle</td>
+    <td>A <i>design principle</i>: depend on abstractions, and let the interface be owned by the high-level code.</td>
+  </tr>
+  <tr>
+    <td><b>DI</b><br>Dependency Injection</td>
+    <td>A <i>technique</i>: pass a dependency in from outside (usually through the constructor) instead of creating it inside.</td>
+  </tr>
+  <tr>
+    <td><b>IoC</b><br>Inversion of Control</td>
+    <td>A <i>broader idea</i>: the framework calls your code rather than your code calling the framework. A Spring container is an IoC container.</td>
+  </tr>
+</table>
+</div>
+
+<p>You can use DI and still violate DIP — just inject a concrete <code>MySqlOrderRepository</code> instead of an interface. DI is how you usually achieve DIP, but it is not the same thing.</p>
+
+<!-- ===================================================== -->
+<h2 id="diagram"><span class="section-num">6.</span> Transition Diagram</h2>
+
+<figure class="diagram">
+<svg viewBox="0 0 840 400" role="img" aria-label="Diagram showing OrderService depending directly on MySqlOrderRepository, then both depending on an OrderRepository interface owned by the domain">
+  <defs>
+    <marker id="arrDip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" class="d-arrow"/>
+    </marker>
+    <marker id="arrDipOpen" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <path d="M 1 1 L 11 6 L 1 11" class="d-line" fill="none"/>
+    </marker>
+  </defs>
+
+  <!-- BEFORE -->
+  <text x="170" y="20" class="d-title" text-anchor="middle">BEFORE — arrow points down</text>
+
+  <rect x="70" y="60" width="200" height="52" rx="10" class="d-box"/>
+  <text x="170" y="82" class="d-title" text-anchor="middle">OrderService</text>
+  <text x="170" y="100" class="d-muted" text-anchor="middle">high-level: business rules</text>
+
+  <path d="M 170 114 L 170 194" class="d-line" marker-end="url(#arrDip)"/>
+  <text x="170" y="152" class="d-mono" text-anchor="middle">new MySqlOrderRepository()</text>
+
+  <rect x="70" y="196" width="200" height="52" rx="10" class="d-box-bad"/>
+  <text x="170" y="218" class="d-title" text-anchor="middle">MySqlOrderRepository</text>
+  <text x="170" y="236" class="d-muted" text-anchor="middle">low-level: JDBC details</text>
+
+  <text x="170" y="286" class="d-label-bad" text-anchor="middle">business rules depend on the database</text>
+  <text x="170" y="308" class="d-muted" text-anchor="middle">swap the database → edit OrderService</text>
+  <text x="170" y="328" class="d-muted" text-anchor="middle">unit test → needs a real MySQL</text>
+
+  <!-- ARROW -->
+  <path d="M 352 170 L 412 170" class="d-line" marker-end="url(#arrDip)"/>
+  <text x="382" y="159" class="d-text" text-anchor="middle">invert the</text>
+  <text x="382" y="198" class="d-text" text-anchor="middle">source dependency</text>
+
+  <!-- AFTER -->
+  <text x="630" y="20" class="d-title" text-anchor="middle">AFTER — details point up</text>
+
+  <rect x="445" y="36" width="250" height="204" rx="12" class="d-box" fill="none" stroke-dasharray="6 5"/>
+  <text x="570" y="54" class="d-muted" text-anchor="middle">domain package — owns the interface</text>
+
+  <rect x="470" y="64" width="200" height="48" rx="10" class="d-box"/>
+  <text x="570" y="84" class="d-title" text-anchor="middle">OrderService</text>
+  <text x="570" y="102" class="d-muted" text-anchor="middle">high-level</text>
+
+  <path d="M 570 114 L 570 154" class="d-line" marker-end="url(#arrDip)"/>
+  <text x="606" y="140" class="d-muted">uses</text>
+
+  <rect x="470" y="158" width="200" height="50" rx="10" class="d-box-acc"/>
+  <text x="570" y="178" class="d-title" text-anchor="middle">«interface»</text>
+  <text x="570" y="196" class="d-title" text-anchor="middle">OrderRepository</text>
+
+  <path d="M 510 288 L 510 258 L 552 258 L 552 212" class="d-line-dash" marker-end="url(#arrDipOpen)"/>
+  <path d="M 725 288 L 725 258 L 588 258 L 588 212" class="d-line-dash" marker-end="url(#arrDipOpen)"/>
+
+  <rect x="420" y="290" width="180" height="48" rx="10" class="d-box-good"/>
+  <text x="510" y="310" class="d-title" text-anchor="middle">MySqlOrderRepo</text>
+  <text x="510" y="328" class="d-muted" text-anchor="middle">infrastructure</text>
+
+  <rect x="630" y="290" width="190" height="48" rx="10" class="d-box-good"/>
+  <text x="725" y="310" class="d-title" text-anchor="middle">InMemoryOrderRepo</text>
+  <text x="725" y="328" class="d-muted" text-anchor="middle">used by tests</text>
+
+  <text x="630" y="368" class="d-label-good" text-anchor="middle">details depend on the abstraction, never the reverse</text>
+</svg>
+<figcaption>The arrow from the detail now points upward at an interface that lives with the business rules. Swapping MySQL for an in-memory store changes nothing inside the domain package.</figcaption>
+</figure>
+
+<h3 id="walkthrough">Visual Walkthrough — step by step</h3>
+<p class="scene-hint">Watch the arrows turn around. The key moment is step 3, where the interface is created <i>inside</i> the domain package. Use <b>Next</b>, the dots, or the ← → arrow keys.</p>
+
+<div id="scene"></div>
+
+<!-- ===================================================== -->
+<h2 id="simple-example"><span class="section-num">7.</span> Simple Example</h2>
+
+<p>Think of a switch on your wall.</p>
+
+<p>If the switch were hard-wired to one specific lamp, replacing the lamp would mean rewiring the switch. Instead, the switch just closes a circuit. Anything on that circuit — a lamp, a fan, a socket — works with it.</p>
+
+<p>In code the same choice appears constantly:</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th></th><th>Hard-wired</th><th>Inverted</th></tr>
+  <tr><td>What the service holds</td><td><code>MySqlOrderRepository</code></td><td><code>OrderRepository</code></td></tr>
+  <tr><td>Who creates it</td><td>The service itself, with <code>new</code></td><td>Whoever builds the service (Spring, or <code>main</code>)</td></tr>
+  <tr><td>To test it</td><td>Start a database</td><td>Pass an in-memory implementation</td></tr>
+  <tr><td>To switch to Postgres</td><td>Edit the service</td><td>Wire a different class at startup</td></tr>
+</table>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="java-example"><span class="section-num">8.</span> Java Example</h2>
+
+<p>Here is the shape almost every codebase starts with.</p>
+
+<pre><code><span class="k">public class</span> <span class="t">OrderService</span> {
+
+    <span class="c">// created inside — this class is now married to MySQL and SMTP</span>
+    <span class="k">private final</span> <span class="t">MySqlOrderRepository</span> repository = <span class="k">new</span> <span class="t">MySqlOrderRepository</span>();
+    <span class="k">private final</span> <span class="t">SmtpEmailSender</span>      emailSender = <span class="k">new</span> <span class="t">SmtpEmailSender</span>();
+
+    <span class="k">public void</span> placeOrder(<span class="t">Order</span> order) {
+        <span class="c">// business rule — the valuable part</span>
+        <span class="k">if</span> (order.total() &lt;= <span class="t">0</span>) {
+            <span class="k">throw new</span> <span class="t">IllegalArgumentException</span>(<span class="s">"Order total must be positive"</span>);
+        }
+        repository.save(order);
+        emailSender.send(order.customerEmail(), <span class="s">"Order confirmed"</span>);
+    }
+}</code></pre>
+
+<p>The business rule in the middle is what the company actually paid for. It is currently trapped inside a class that cannot run without a database and a mail server.</p>
+
+<!-- ===================================================== -->
+<h2 id="bad-design"><span class="section-num">9.</span> Bad Design</h2>
+
+<p>Watch what happens when you try to test it.</p>
+
+<p class="code-label bad">Bad — the test has to fight the design</p>
+<pre class="bad"><code><span class="k">class</span> <span class="t">OrderServiceTest</span> {
+
+    <span class="k">@Test void</span> rejectsNegativeTotal() {
+        <span class="t">OrderService</span> service = <span class="k">new</span> <span class="t">OrderService</span>();
+        <span class="c">// Creating the service already opened a MySQL connection pool</span>
+        <span class="c">// and initialised an SMTP session. To test one if-statement.</span>
+
+        assertThrows(<span class="t">IllegalArgumentException</span>.class,
+                     () -&gt; service.placeOrder(orderWithTotal(-<span class="t">5</span>)));
+    }
+}</code></pre>
+
+<h3>What actually goes wrong here</h3>
+<ul>
+  <li><b>You cannot test the rule in isolation.</b> The database and mail server are created in the field initialisers, so they exist whether the test wants them or not.</li>
+  <li><b>Swapping the technology means editing business code.</b> Moving to Postgres or SendGrid means opening <code>OrderService</code> — a class that has nothing to do with either.</li>
+  <li><b>The wrong things are coupled.</b> The most valuable, most stable code depends on the most replaceable code. Changes flow from the detail into the rule.</li>
+  <li><b>A test that sends real email.</b> Somebody will eventually run the suite against production settings.</li>
+  <li><b>It also breaks <a href="ocp.html">OCP</a>.</b> Adding a second notification channel means editing this class, because it names the concrete sender.</li>
+</ul>
+
+<!-- ===================================================== -->
+<h2 id="improved-design"><span class="section-num">10.</span> Improved Design</h2>
+
+<p class="code-label good">Good — the domain declares what it needs</p>
+<pre class="good"><code><span class="c">// package com.shop.domain — these interfaces live WITH the business rules,</span>
+<span class="c">// and are written in the language of the domain, not of JDBC.</span>
+<span class="k">public interface</span> <span class="t">OrderRepository</span> {
+    <span class="k">void</span> save(<span class="t">Order</span> order);
+    <span class="t">Optional</span>&lt;<span class="t">Order</span>&gt; findById(<span class="t">OrderId</span> id);
+}
+
+<span class="k">public interface</span> <span class="t">NotificationSender</span> {
+    <span class="k">void</span> orderConfirmed(<span class="t">Order</span> order);
+}
+
+<span class="k">public class</span> <span class="t">OrderService</span> {
+
+    <span class="k">private final</span> <span class="t">OrderRepository</span>     repository;
+    <span class="k">private final</span> <span class="t">NotificationSender</span> notifications;
+
+    <span class="c">// handed in from outside — constructor injection</span>
+    <span class="k">public</span> <span class="t">OrderService</span>(<span class="t">OrderRepository</span> repository,
+                        <span class="t">NotificationSender</span> notifications) {
+        <span class="k">this</span>.repository    = repository;
+        <span class="k">this</span>.notifications = notifications;
+    }
+
+    <span class="k">public void</span> placeOrder(<span class="t">Order</span> order) {
+        <span class="k">if</span> (order.total() &lt;= <span class="t">0</span>) {
+            <span class="k">throw new</span> <span class="t">IllegalArgumentException</span>(<span class="s">"Order total must be positive"</span>);
+        }
+        repository.save(order);
+        notifications.orderConfirmed(order);
+    }
+}</code></pre>
+
+<p class="code-label good">The details, in a separate package, implementing the domain’s interfaces</p>
+<pre class="good"><code><span class="c">// package com.shop.infrastructure</span>
+<span class="k">public class</span> <span class="t">MySqlOrderRepository</span> <span class="k">implements</span> <span class="t">OrderRepository</span> {
+    <span class="k">public void</span> save(<span class="t">Order</span> order) { <span class="c">/* JDBC lives only here */</span> }
+    <span class="k">public</span> <span class="t">Optional</span>&lt;<span class="t">Order</span>&gt; findById(<span class="t">OrderId</span> id) { <span class="c">/* ... */</span> }
+}
+
+<span class="k">public class</span> <span class="t">EmailNotificationSender</span> <span class="k">implements</span> <span class="t">NotificationSender</span> {
+    <span class="k">public void</span> orderConfirmed(<span class="t">Order</span> order) { <span class="c">/* SMTP lives only here */</span> }
+}</code></pre>
+
+<p>Now the test is boring, which is exactly what you want:</p>
+
+<pre class="good"><code><span class="k">@Test void</span> rejectsNegativeTotal() {
+    <span class="t">OrderService</span> service = <span class="k">new</span> <span class="t">OrderService</span>(
+        <span class="k">new</span> <span class="t">InMemoryOrderRepository</span>(),
+        <span class="k">new</span> <span class="t">RecordingNotificationSender</span>());
+
+    assertThrows(<span class="t">IllegalArgumentException</span>.class,
+                 () -&gt; service.placeOrder(orderWithTotal(-<span class="t">5</span>)));
+}</code></pre>
+
+<p>And in production, something at the edge does the wiring:</p>
+
+<pre class="good"><code><span class="c">// Spring does this for you, but this is all it amounts to:</span>
+<span class="t">OrderService</span> service = <span class="k">new</span> <span class="t">OrderService</span>(
+    <span class="k">new</span> <span class="t">MySqlOrderRepository</span>(dataSource),
+    <span class="k">new</span> <span class="t">EmailNotificationSender</span>(mailSession));</code></pre>
+
+<div class="note good">
+  <span class="note-title">Two details that make this real DIP</span>
+  <p><b>1. The interfaces live in the domain package</b>, beside <code>OrderService</code>. The infrastructure package depends on the domain; the domain depends on nothing.</p>
+  <p><b>2. They are written in domain language.</b> <code>orderConfirmed(Order)</code>, not <code>sendSmtp(String host, MimeMessage msg)</code>. An interface shaped around the implementation would leave the abstraction depending on the details — the exact thing the second half of DIP forbids.</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="transition"><span class="section-num">11.</span> How the Design Changed</h2>
+
+<div class="table-wrap">
+<table>
+  <tr><th></th><th>Before</th><th>After</th></tr>
+  <tr><td>Direction of the source dependency</td><td>Business rules → MySQL</td><td>MySQL → interface ← business rules</td></tr>
+  <tr><td>Who creates the repository</td><td><code>OrderService</code>, with <code>new</code></td><td>The startup code or Spring</td></tr>
+  <tr><td>Unit test setup</td><td>Real database and mail server</td><td>Two small in-memory objects</td></tr>
+  <tr><td>Switching to Postgres</td><td>Edit <code>OrderService</code></td><td>Write one new class, change one wiring line</td></tr>
+  <tr><td>What the domain package imports</td><td>JDBC, JavaMail</td><td>Nothing technical</td></tr>
+  <tr><td>Extra pieces</td><td>—</td><td>2 interfaces + wiring code</td></tr>
+</table>
+</div>
+
+<p>The conceptual move: <b>the business rules stopped saying “use MySQL” and started saying “I need something that can save an order”.</b> The rest is just wiring.</p>
+
+<!-- ===================================================== -->
+<h2 id="real-world"><span class="section-num">12.</span> Real-World Usage</h2>
+
+<ul>
+  <li><b>Spring’s whole design.</b> <code>@Autowired</code> on an interface field, with the implementation chosen at startup, is DIP with DI as the mechanism.</li>
+  <li><b>JDBC.</b> Your code depends on <code>java.sql.Connection</code> — an abstraction shipped with the JDK. Oracle and Postgres write drivers that implement it. The detail depends on the abstraction, exactly as DIP prescribes.</li>
+  <li><b>SLF4J.</b> Your class depends on <code>org.slf4j.Logger</code>. Logback or Log4j2 plug in underneath. You can change the logging framework without touching a single class that logs.</li>
+  <li><b>Hexagonal architecture (ports and adapters).</b> The “ports” are interfaces owned by the domain; the “adapters” are the database, REST and messaging implementations. That is DIP as an architectural rule.</li>
+  <li><b>Clean Architecture’s dependency rule.</b> “Source code dependencies must point inward, toward the business rules.” It is DIP applied to entire layers.</li>
+  <li><b>Passing a <code>Clock</code> instead of calling <code>LocalDate.now()</code>.</b> A small everyday example: the rule depends on an abstraction of time, so tests can control it.</li>
+</ul>
+
+<!-- ===================================================== -->
+<h2 id="mistakes"><span class="section-num">13.</span> Common Mistakes</h2>
+
+<ol>
+  <li><b>Injecting a concrete class.</b> Constructor injection of <code>MySqlOrderRepository</code> is dependency injection without dependency inversion. The coupling is still there; it just moved to the constructor signature.</li>
+  <li><b>Putting the interface in the wrong package.</b> If <code>OrderRepository</code> lives in the persistence package, the domain still depends on the infrastructure module. Ownership is what makes it an inversion.</li>
+  <li><b>Shaping the interface around the implementation.</b> <code>ResultSet runQuery(String sql)</code> is a JDBC method wearing an interface costume. The abstraction now depends on the details.</li>
+  <li><b>Abstracting things that will never change.</b> You do not need <code>IStringUtils</code>. Invert dependencies on <i>volatile</i> things: databases, networks, mail, files, time, external APIs.</li>
+  <li><b>Using a service locator instead.</b> <code>ServiceLocator.get(OrderRepository.class)</code> hides dependencies instead of declaring them, and the class still reaches out for what it needs.</li>
+  <li><b>Confusing DIP with DI in an interview.</b> The principle is “depend on abstractions”; the technique is “pass dependencies in”. Being able to state the difference is usually what the question is testing.</li>
+</ol>
+
+<!-- ===================================================== -->
+<h2 id="misconceptions"><span class="section-num">14.</span> Common Misconceptions</h2>
+
+<div class="table-wrap">
+<table>
+  <tr><th>People often think…</th><th>Actually…</th></tr>
+  <tr><td>“DIP and DI are the same thing.”</td><td>DIP is a design principle; DI is one technique for achieving it. You can do DI and still violate DIP by injecting a concrete class.</td></tr>
+  <tr><td>“DIP means never use <code>new</code>.”</td><td><code>new</code> is fine for value objects, DTOs and local helpers. The rule targets volatile dependencies: databases, networks, mail, files, time.</td></tr>
+  <tr><td>“Adding an interface means you applied DIP.”</td><td>Only if the high-level module owns it and it is written in domain language. An interface in the persistence package shaped like JDBC inverts nothing.</td></tr>
+  <tr><td>“Inversion means the call direction is reversed.”</td><td>At runtime the service still calls the repository. What is inverted is the <i>source-code</i> dependency.</td></tr>
+  <tr><td>“You need Spring to follow DIP.”</td><td>A constructor parameter and a line in <code>main</code> are enough. A framework only automates the wiring.</td></tr>
+  <tr><td>“Everything should be behind an interface.”</td><td>That is speculative generality. Invert what is volatile or what you need to fake in tests.</td></tr>
+</table>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="interview-questions"><span class="section-num">15.</span> Interview Questions</h2>
+
+<ol>
+  <li>State the Dependency Inversion Principle. What are high-level and low-level modules?</li>
+  <li>What exactly is “inverted”?</li>
+  <li>What is the difference between DIP, DI and IoC?</li>
+  <li>Where should the interface live, and why does it matter?</li>
+  <li>Can you use dependency injection and still violate DIP?</li>
+  <li>What does the second half — “abstractions should not depend on details” — mean in practice?</li>
+  <li>How does DIP make unit testing easier?</li>
+  <li>Should every class be behind an interface? Why not?</li>
+  <li>Give an example of DIP in the Java ecosystem.</li>
+  <li>How does DIP relate to hexagonal or clean architecture?</li>
+</ol>
+
+<!-- ===================================================== -->
+<h2 id="interview-answer"><span class="section-num">16.</span> Interview Answer</h2>
+
+<div class="note">
+  <span class="note-title">Say this</span>
+  <p>“DIP says high-level modules — the business rules — should not depend on low-level modules like a JDBC repository or an SMTP sender. Both should depend on an abstraction. So instead of <code>OrderService</code> doing <code>new MySqlOrderRepository()</code>, it takes an <code>OrderRepository</code> interface in its constructor, and the infrastructure class implements that interface.</p>
+  <p>The part that makes it a real inversion is <b>who owns the interface</b>. <code>OrderRepository</code> lives in the domain package, next to the business rules, and is written in domain language — <code>save(Order)</code>, not <code>executeQuery(String sql)</code>. That way the infrastructure depends on the domain and the domain depends on nothing. If the interface lived in the persistence package and mirrored JDBC, you would have added an interface without inverting anything — and that is what the second half of the definition, ‘abstractions should not depend on details’, is warning about.</p>
+  <p>I would also separate DIP from DI: DIP is the principle, DI is the technique of passing dependencies in from outside. You can inject a concrete class, which is DI without DIP. And I would not put everything behind an interface — I invert the volatile things: database, network, mail, files, time.”</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="quick-revision"><span class="section-num">17.</span> Quick Revision</h2>
+
+<div class="note good">
+  <span class="note-title">30 seconds</span>
+  <p><b>DIP:</b> business rules and technical details should both depend on an interface, not on each other.</p>
+  <p><b>Analogy:</b> a car defines the wheel spec; tyre makers build to it. The car never adapts to a tyre brand.</p>
+  <p><b>Smell:</b> <code>new MySqlRepository()</code> or <code>new SmtpSender()</code> inside a service; a unit test that needs a database.</p>
+  <p><b>Fix:</b> declare an interface <i>in the domain package</i>, in domain language; take it in the constructor; wire the real class at startup.</p>
+  <p><b>Inverted:</b> the source-code dependency, not the runtime call direction.</p>
+  <p><b>Not the same as DI:</b> DIP is the principle, DI is the technique. Injecting a concrete class is DI without DIP.</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="deep-revision"><span class="section-num">18.</span> Deep Revision</h2>
+
+<h3>The definition, precisely</h3>
+<p>High-level modules should not depend on low-level modules; both should depend on abstractions. Abstractions should not depend on details; details should depend on abstractions. The abstraction is owned by the high-level module and expressed in its language.</p>
+
+<h3>Why it works</h3>
+<p>In source code, if A names B, then a change to B can force a change to A. Business rules are the most valuable and most stable part of a system; databases, mail providers and frameworks are the most replaceable. Pointing the arrow from the valuable code at the replaceable code means the replaceable code can break the valuable code. DIP turns that arrow around so change flows the other way.</p>
+
+<h3>The practical procedure</h3>
+<ol>
+  <li>Find the volatile dependencies in a class: database, HTTP, file system, mail, clock, random, external API.</li>
+  <li>Write an interface describing what the business logic <i>needs</i> from each, in domain language.</li>
+  <li>Put that interface in the same package as the business logic.</li>
+  <li>Replace the <code>new</code> with a constructor parameter of the interface type.</li>
+  <li>Implement the interface in a separate infrastructure package.</li>
+  <li>Wire it all together at one place at the edge — <code>main</code>, or a Spring configuration class.</li>
+  <li>Check the direction: infrastructure imports domain, and domain imports nothing technical. If the domain imports anything from infrastructure, it is not inverted.</li>
+</ol>
+
+<h3>When not to apply it</h3>
+<ul>
+  <li>The dependency is stable and non-volatile: <code>String</code>, <code>List</code>, <code>Math</code>, your own value objects.</li>
+  <li>The class is itself infrastructure. A JDBC repository may use JDBC directly — that is its job.</li>
+  <li>There is genuinely one implementation and you never need to fake it in a test.</li>
+</ul>
+
+<h3>How it connects to the other principles</h3>
+<ul>
+  <li><b>OCP</b> is the payoff: once the service holds an interface, a new implementation extends behaviour without editing the service.</li>
+  <li><b>LSP</b> is the requirement: every injected implementation must behave correctly, or the service breaks in ways it cannot see.</li>
+  <li><b>ISP</b> makes the inverted dependency light — a small role interface is a much smaller thing to depend on.</li>
+  <li><b>SRP</b> gives you clean seams to invert in the first place.</li>
+</ul>
+
+<!-- ===================================================== -->
+<h2 id="related"><span class="section-num">19.</span> Related Topics</h2>
+<ul>
+  <li><a href="index.html">SOLID Overview</a> — how all five principles fit together</li>
+  <li><a href="ocp.html">Open/Closed Principle</a> — what DIP enables</li>
+  <li><a href="lsp.html">Liskov Substitution Principle</a> — why injected implementations must behave</li>
+  <li><a href="isp.html">Interface Segregation Principle</a> — keep the abstractions you depend on small</li>
+</ul>
+
+<!-- ===================================================== -->
+<h2 id="test"><span class="section-num">20.</span> Knowledge Test</h2>
+<p>20 questions. Pick an answer, submit it, and you will see whether it was right along with the explanation. Your result and full review appear in <a href="#review">section 21</a> after you answer everything.</p>
+
+<div id="quiz" class="quiz"></div>
+
+<!-- ===================================================== -->
+<h2 id="review"><span class="section-num">21.</span> Test Review</h2>
+<p class="quiz-hint" data-quiz-placeholder>Your score and an answer-by-answer review will appear here once you have answered all 20 questions and pressed <b>Show Result</b>.</p>
+<div id="quiz-review"></div>
+
+<div class="pager">
+  <a class="prev" href="isp.html"><span class="dir">Previous</span><span class="ttl">Interface Segregation Principle</span></a>
+  <a class="next" href="index.html"><span class="dir">Next</span><span class="ttl">SOLID Overview &amp; Combined Test</span></a>
+</div>
+
+<p class="foot">my-notes · SOLID · Dependency Inversion Principle</p>
+
+</main>
+</div>
+
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/scene.js"></script>
+<script src="../assets/js/quiz.js"></script>
+<script>
+/* ---- Visual walkthrough: turning the dependency arrows around ---- */
+(function () {
+var n = sceneNode, e = sceneEdge;
+
+initScene({
+  mount: '#scene',
+  width: 820,
+  height: 470,
+  steps: [
+
+  { title: 'The bad design', tone: 'bad',
+    caption: 'The business rule creates its own database and mail client.',
+    bullets: [
+      'The word <code>new</code> is what does the damage: the class is now married to MySQL and SMTP.',
+      'The arrows point down — the most valuable code depends on the most replaceable code.',
+      'A change in a JDBC detail can now force a change in the ordering rules.'
+    ],
+    nodes: [
+      n('svc', 270, 40, 290, 90, { s: 'bad', l: 'OrderService', sub: 'new MySqlOrderRepository()<br>new SmtpEmailSender()' }),
+      n('repo', 120, 270, 270, 66, { l: 'MySqlOrderRepository', sub: 'JDBC' }),
+      n('mail', 450, 270, 270, 66, { l: 'SmtpEmailSender', sub: 'SMTP' })
+    ],
+    edges: [e('svc', 'repo', { s: 'bad', label: 'creates' }), e('svc', 'mail', { s: 'bad', label: 'creates' })],
+    code: { file: 'OrderService.java', tone: 'bad', note: 'the rule is trapped', marks: { bad: [3, 4] }, src:
+`public class OrderService {
+
+    private final MySqlOrderRepository repo = new MySqlOrderRepository();
+    private final SmtpEmailSender    mailer = new SmtpEmailSender();
+
+    public void placeOrder(Order order) {
+        // the business rule — the part the company actually paid for
+        if (order.total() <= 0) throw new IllegalArgumentException();
+
+        repo.save(order);
+        mailer.send(order.customerEmail(), "Order confirmed");
+    }
+}` } },
+
+  { title: 'Try to write one unit test', tone: 'bad',
+    caption: 'Testing a single if-statement now needs real infrastructure.',
+    bullets: [
+      'Just constructing the service opens a connection pool and an SMTP session.',
+      'The test is slow, flaky, and one wrong config away from emailing real customers.',
+      'Swapping to Postgres or SendGrid would mean editing this business class.'
+    ],
+    nodes: [
+      n('test', 40, 40, 200, 80, { s: 'break', l: 'OrderServiceTest', sub: 'wants to test one<br>if-statement' }),
+      n('svc', 300, 40, 290, 90, { s: 'break', l: 'OrderService', sub: 'cannot be built alone' }),
+      n('repo', 120, 270, 270, 66, { s: 'break', l: 'MySqlOrderRepository' }),
+      n('mail', 450, 270, 270, 66, { s: 'break', l: 'SmtpEmailSender' }),
+      n('n1', 120, 356, 270, 56, { t: 'note', s: 'break', l: 'needs a real MySQL' }),
+      n('n2', 450, 356, 270, 56, { t: 'note', s: 'break', l: 'needs a real mail server' })
+    ],
+    edges: [e('test', 'svc', { s: 'break', label: 'new OrderService()' }),
+            e('svc', 'repo', { s: 'break' }), e('svc', 'mail', { s: 'break' })],
+    code: { file: 'OrderServiceTest.java', tone: 'bad', note: 'the test fights the design', marks: { bad: [4, 5] }, src:
+`class OrderServiceTest {
+
+    @Test void rejectsNegativeTotal() {
+        OrderService service = new OrderService();
+        // ^ already opened a MySQL pool and an SMTP session
+
+        assertThrows(IllegalArgumentException.class,
+                     () -> service.placeOrder(orderWithTotal(-5)));
+    }
+}` } },
+
+  { title: 'The domain declares what it needs',
+    caption: 'The interfaces are created inside the domain package — this is the whole trick.',
+    bullets: [
+      'They are written in domain language: <code>save(Order)</code>, not <code>executeQuery(String sql)</code>.',
+      'Ownership is what makes it an <i>inversion</i>. An interface in the persistence package inverts nothing.',
+      'The service now says “I need something that can save an order”, not “use MySQL”.'
+    ],
+    nodes: [
+      n('zone', 240, 16, 350, 300, { t: 'zone', l: 'domain package' }),
+      n('svc', 265, 56, 300, 66, { l: 'OrderService', sub: 'high-level: the rules' }),
+      n('f1', 265, 164, 300, 60, { t: 'iface', tag: 'interface', l: 'OrderRepository' }),
+      n('f2', 265, 240, 300, 60, { t: 'iface', tag: 'interface', l: 'NotificationSender' }),
+      n('repo', 60, 370, 290, 66, { l: 'MySqlOrderRepository', sub: 'infrastructure' }),
+      n('mail', 470, 370, 290, 66, { l: 'EmailNotificationSender', sub: 'infrastructure' })
+    ],
+    edges: [e('svc', 'f1'), e('svc', 'f2'),
+            e('repo', 'f1', { k: 'impl' }), e('mail', 'f2', { k: 'impl' })],
+    code: { file: 'com/shop/domain/OrderRepository.java', note: 'domain language, domain package', src:
+`package com.shop.domain;   // <- lives WITH the business rules
+
+public interface OrderRepository {
+    void save(Order order);
+    Optional<Order> findById(OrderId id);
+}
+
+// NOT this — an abstraction that depends on the details:
+//   interface OrderRepository {
+//       ResultSet runQuery(String sql) throws SQLException;
+//   }` } },
+
+  { title: 'The good design', tone: 'good',
+    caption: 'The arrows from the details now point up, into the domain.',
+    bullets: [
+      'Infrastructure imports the domain. The domain imports nothing technical.',
+      'At runtime the service still calls the repository — only the <i>source</i> dependency was inverted.',
+      'Something at the edge (Spring, or <code>main</code>) does the wiring.'
+    ],
+    nodes: [
+      n('zone', 240, 16, 350, 300, { t: 'zone', l: 'domain package — no technical imports' }),
+      n('svc', 265, 56, 300, 66, { s: 'good', l: 'OrderService', sub: 'takes both in its constructor' }),
+      n('f1', 265, 164, 300, 60, { t: 'iface', tag: 'interface', l: 'OrderRepository' }),
+      n('f2', 265, 240, 300, 60, { t: 'iface', tag: 'interface', l: 'NotificationSender' }),
+      n('repo', 60, 370, 290, 66, { s: 'good', l: 'MySqlOrderRepository', sub: 'JDBC lives only here' }),
+      n('mail', 470, 370, 290, 66, { s: 'good', l: 'EmailNotificationSender', sub: 'SMTP lives only here' })
+    ],
+    edges: [e('svc', 'f1', { s: 'good', label: 'uses' }), e('svc', 'f2', { s: 'good' }),
+            e('repo', 'f1', { k: 'impl' }), e('mail', 'f2', { k: 'impl' })],
+    code: { file: 'OrderService.java', tone: 'good', note: 'constructor injection', marks: { good: [3, 4, 6, 7, 8] }, src:
+`public class OrderService {
+
+    private final OrderRepository     repository;
+    private final NotificationSender  notifications;
+
+    public OrderService(OrderRepository repository,
+                        NotificationSender notifications) {
+        this.repository = repository; this.notifications = notifications;
+    }
+
+    public void placeOrder(Order order) {
+        if (order.total() <= 0) throw new IllegalArgumentException();
+        repository.save(order);
+        notifications.orderConfirmed(order);
+    }
+}` } },
+
+  { title: 'Now swap anything you like', tone: 'good',
+    caption: 'The test passes in an in-memory store. The domain does not notice.',
+    bullets: [
+      'The unit test is two plain objects and an assertion — no database, no mail server.',
+      'Moving to Postgres means writing one new class and changing one wiring line.',
+      'This seam is also what makes <a href="ocp.html">OCP</a> possible here.'
+    ],
+    nodes: [
+      n('zone', 240, 16, 350, 236, { t: 'zone', l: 'domain package — unchanged' }),
+      n('svc', 265, 56, 300, 66, { s: 'good', l: 'OrderService' }),
+      n('f1', 265, 164, 300, 60, { t: 'iface', tag: 'interface', l: 'OrderRepository' }),
+      n('test', 620, 56, 180, 66, { s: 'new', l: 'OrderServiceTest', sub: 'runs in milliseconds' }),
+      n('repo', 40, 370, 250, 66, { s: 'dim', l: 'MySqlOrderRepository', sub: 'production' }),
+      n('inmem', 320, 370, 250, 66, { s: 'new', l: 'InMemoryOrderRepository', sub: 'the test passes this in' }),
+      n('pg', 600, 370, 200, 66, { s: 'new', l: 'PostgresOrderRepo', sub: 'one new file' })
+    ],
+    edges: [e('svc', 'f1', { s: 'good' }), e('test', 'svc', { s: 'good', label: 'builds it' }),
+            e('repo', 'f1', { k: 'impl' }), e('inmem', 'f1', { k: 'impl' }), e('pg', 'f1', { k: 'impl' })],
+    code: { file: 'OrderServiceTest.java', tone: 'good', note: 'boring, which is the point', marks: { good: [4, 5, 6] }, src:
+`class OrderServiceTest {
+
+    @Test void rejectsNegativeTotal() {
+        OrderService service = new OrderService(
+            new InMemoryOrderRepository(),
+            new RecordingNotificationSender());
+
+        assertThrows(IllegalArgumentException.class,
+                     () -> service.placeOrder(orderWithTotal(-5)));
+    }
+}` } }
+
+,
+
+  { title: 'Real-world shape', tone: 'good',
+    caption: 'The same idea as the car and its tyres from section 3.',
+    bullets: [
+      'A tyre welded to the car means a worn tyre turns into a new car.',
+      'Instead, the <b>car maker</b> publishes the wheel spec and every tyre brand builds to it.',
+      'Notice who owns the spec — that ownership is the whole inversion.'
+    ],
+    nodes: [
+      n('bad', 30, 165, 260, 150, { t: 'real', s: 'break', em: '🔩', l: 'Tyre welded to the car',
+        sub: 'a worn tyre means<br>replacing the whole car' }),
+      n('spec', 330, 45, 250, 96, { t: 'real', s: 'abs', em: '📐', l: 'Wheel spec',
+        sub: 'published by the car maker,<br>for the car’s needs' }),
+      n('t1', 330, 200, 230, 90, { t: 'real', s: 'good', em: '🛞', l: 'Brand A tyre',
+        sub: 'built to the spec' }),
+      n('t2', 590, 200, 210, 90, { t: 'real', s: 'good', em: '🛞', l: 'Brand B tyre',
+        sub: 'built to the spec' })
+    ],
+    edges: [e('bad', 'spec', { s: 'good' }), e('t1', 'spec', { k: 'impl' }), e('t2', 'spec', { k: 'impl' })],
+    code: { file: 'the same idea, in two vocabularies', tone: 'good', note: 'car → code', src:
+`//  the car (what matters)   ->  OrderService, the business rules
+//  the wheel spec           ->  interface OrderRepository
+//  Brand A / Brand B tyres  ->  MySqlOrderRepository / InMemoryOrderRepository
+//
+//  The car maker writes the spec, in the car's terms.
+//  The domain writes the interface, in the domain's terms.
+//
+//  A spec written by one tyre brand ("must be a Brand A tyre")
+//  is the same mistake as an interface shaped like JDBC.` } }
+
+  ]
+});
+})();
+</script>
+
+<script>
+initQuiz({
+  mount: '#quiz',
+  reviewMount: '#quiz-review',
+  questions: [
+    {
+      level: 'Basic',
+      q: 'Which statement best describes the Dependency Inversion Principle?',
+      options: [
+        'Classes should never create objects with the new keyword.',
+        'High-level and low-level modules should both depend on abstractions rather than on each other.',
+        'Low-level modules should be written before high-level ones.',
+        'Every class must be injected by a framework.'
+      ],
+      answer: 1,
+      why: 'DIP puts an interface between the business rules and the technical details so neither names the other directly. It does not ban new outright, and it needs no framework — a constructor parameter is enough.',
+      review: { label: 'DIP → What Is It?', href: '#what-is-it' }
+    },
+    {
+      level: 'Basic',
+      q: 'In DIP terms, which is the "high-level module"?',
+      options: [
+        'The class containing the business rules, such as OrderService.',
+        'The class with the most lines of code.',
+        'The JDBC repository that writes rows to the database.',
+        'The class highest up in the inheritance hierarchy.'
+      ],
+      answer: 0,
+      why: 'High-level means closer to what the application is about — its policies and rules. Low-level means the technical detail that carries them out, such as JDBC or SMTP code. It has nothing to do with file size or inheritance depth.',
+      review: { label: 'DIP → What Is It?', href: '#what-is-it' }
+    },
+    {
+      level: 'Concept',
+      q: 'What exactly is "inverted" in dependency inversion?',
+      options: [
+        'The order in which methods are called at runtime.',
+        'The source-code dependency: the low-level detail now depends on an abstraction instead of the business rules depending on the detail.',
+        'The inheritance hierarchy, which is turned upside down.',
+        'The order in which classes are loaded by the JVM.'
+      ],
+      answer: 1,
+      why: 'At runtime OrderService still calls the repository. What flips is which file names which — and that is what decides who can break whom when the code changes.',
+      review: { label: 'DIP → Core Concept', href: '#core' }
+    },
+    {
+      level: 'Code',
+      q: 'What is the DIP problem in this class?',
+      code: '<span class="k">public class</span> <span class="t">OrderService</span> {\n    <span class="k">private final</span> <span class="t">MySqlOrderRepository</span> repo = <span class="k">new</span> <span class="t">MySqlOrderRepository</span>();\n    <span class="k">private final</span> <span class="t">SmtpEmailSender</span> mailer = <span class="k">new</span> <span class="t">SmtpEmailSender</span>();\n\n    <span class="k">public void</span> placeOrder(<span class="t">Order</span> order) {\n        <span class="k">if</span> (order.total() &lt;= <span class="t">0</span>) <span class="k">throw new</span> <span class="t">IllegalArgumentException</span>();\n        repo.save(order);\n        mailer.send(order.customerEmail(), <span class="s">"Order confirmed"</span>);\n    }\n}',
+      options: [
+        'The business rule is trapped in a class that cannot exist without MySQL and SMTP.',
+        'The fields should not be final.',
+        'placeOrder should return a boolean.',
+        'The class has too many methods.'
+      ],
+      answer: 0,
+      why: 'Creating the dependencies inside the class welds the valuable rule to two replaceable technologies. You cannot unit-test the rule, and switching database or mail provider means editing business code.',
+      review: { label: 'DIP → Bad Design', href: '#bad-design' }
+    },
+    {
+      level: 'Concept',
+      q: 'What is the difference between DIP and Dependency Injection?',
+      options: [
+        'They are two names for the same thing.',
+        'DIP is a design principle about depending on abstractions; DI is a technique for supplying dependencies from outside.',
+        'DI is the principle and DIP is the Spring implementation of it.',
+        'DIP applies to interfaces and DI applies to classes.'
+      ],
+      answer: 1,
+      why: 'DI is the usual way to achieve DIP, but the two are not equal. Injecting a concrete MySqlOrderRepository through a constructor is dependency injection with no inversion at all.',
+      review: { label: 'DIP → Core Concept', href: '#core' }
+    },
+    {
+      level: 'Practical',
+      q: 'A constructor takes a concrete MySqlOrderRepository parameter instead of creating it. Does this satisfy DIP?',
+      options: [
+        'Yes, because the dependency is now injected.',
+        'Yes, because the class no longer uses new.',
+        'No — the class still names a concrete low-level type, so the coupling just moved to the constructor.',
+        'No, because constructors cannot take parameters in Spring.'
+      ],
+      answer: 2,
+      why: 'DIP is about what type you depend on, not where the object is created. Until the parameter is an OrderRepository interface, you still cannot swap the implementation or test without MySQL.',
+      review: { label: 'DIP → Common Mistakes', href: '#mistakes' }
+    },
+    {
+      level: 'Concept',
+      q: 'Where should the OrderRepository interface live, and why does it matter?',
+      options: [
+        'In the persistence package, next to the JDBC code that implements it.',
+        'In the domain package with the business rules, so the infrastructure depends on the domain and not the other way round.',
+        'In a separate project that both packages depend on equally.',
+        'It does not matter as long as an interface exists.'
+      ],
+      answer: 1,
+      why: 'Ownership is what makes it an inversion. If the interface sits in the persistence package, the domain still imports from infrastructure and the arrow never turned around.',
+      review: { label: 'DIP → Core Concept', href: '#core' }
+    },
+    {
+      level: 'Code',
+      q: 'Which interface honours "abstractions should not depend on details"?',
+      fixedOrder: true,
+      code: '<span class="c">// A</span>\n<span class="k">interface</span> <span class="t">OrderRepository</span> {\n    <span class="k">void</span> save(<span class="t">Order</span> order);\n    <span class="t">Optional</span>&lt;<span class="t">Order</span>&gt; findById(<span class="t">OrderId</span> id);\n}\n\n<span class="c">// B</span>\n<span class="k">interface</span> <span class="t">OrderRepository</span> {\n    <span class="t">ResultSet</span> runQuery(<span class="t">String</span> sql) <span class="k">throws</span> <span class="t">SQLException</span>;\n    <span class="t">Connection</span> getConnection();\n}',
+      options: [
+        'A — it is written in domain language and says nothing about how storage works.',
+        'B — it is more flexible because any SQL can be run.',
+        'Both are equally valid abstractions.',
+        'Neither; repositories should not have interfaces.'
+      ],
+      answer: 0,
+      why: 'B is JDBC wearing an interface costume: any implementation must speak SQL and return a ResultSet, so the abstraction depends on the detail. An in-memory implementation of B is impossible to write honestly.',
+      review: { label: 'DIP → Improved Design', href: '#improved-design' }
+    },
+    {
+      level: 'Practical',
+      q: 'How does DIP make unit testing easier?',
+      options: [
+        'It removes the need for tests on business rules.',
+        'The service accepts an in-memory implementation, so the rule can be tested without a database or mail server.',
+        'It makes JUnit run tests in parallel.',
+        'It automatically generates test data.'
+      ],
+      answer: 1,
+      why: 'Once the dependency is an interface supplied from outside, the test decides what to pass in. That turns a test needing real infrastructure into two lines of plain objects.',
+      review: { label: 'DIP → Improved Design', href: '#improved-design' }
+    },
+    {
+      level: 'Concept',
+      q: 'Which dependencies are worth inverting?',
+      options: [
+        'Every class in the project, without exception.',
+        'Volatile ones: database, network, file system, mail, clock, external APIs.',
+        'Only classes that are longer than 100 lines.',
+        'Only classes provided by third-party libraries.'
+      ],
+      answer: 1,
+      why: 'DIP earns its keep where the implementation can change or where a test needs to control behaviour. Inverting stable things like String or your own value objects adds indirection with no payoff.',
+      review: { label: 'DIP → Deep Revision', href: '#deep-revision' }
+    },
+    {
+      level: 'Practical',
+      q: 'Which Java ecosystem example is DIP in action?',
+      options: [
+        'Your code depending on org.slf4j.Logger, with Logback plugged in underneath.',
+        'Using StringBuilder instead of string concatenation in a loop.',
+        'Marking a field as transient so it is not serialised.',
+        'Using an enhanced for loop over an array.'
+      ],
+      answer: 0,
+      why: 'You depend on a logging abstraction and the concrete framework implements it, so you can change from Logback to Log4j2 without touching a single class that logs. JDBC drivers follow the same shape.',
+      review: { label: 'DIP → Real-World Usage', href: '#real-world' }
+    },
+    {
+      level: 'Scenario',
+      q: 'A business rule calls LocalDate.now() directly, and the test only fails on the last day of the month. What does DIP suggest?',
+      options: [
+        'Change the test to skip that date.',
+        'Inject a Clock abstraction so the rule depends on an abstraction of time that tests can control.',
+        'Make the method static.',
+        'Wrap the call in a try-catch block.'
+      ],
+      answer: 1,
+      why: 'The system clock is a volatile, uncontrollable dependency hidden inside the rule. Passing a Clock makes it explicit and testable, which is exactly the everyday form of DIP.',
+      review: { label: 'DIP → Real-World Usage', href: '#real-world' }
+    },
+    {
+      level: 'Interview',
+      q: 'Does following DIP mean you can never use the new keyword?',
+      options: [
+        'Yes, new should be replaced by a framework everywhere.',
+        'No — new is fine for value objects, DTOs and local helpers; the concern is volatile dependencies.',
+        'Yes, unless the class is final.',
+        'No, but only inside test code.'
+      ],
+      answer: 1,
+      why: 'Somewhere at the edge, something must call new to build the object graph. The principle targets dependencies on things that change or need faking, not on ordinary objects.',
+      review: { label: 'DIP → Common Misconceptions', href: '#misconceptions' }
+    },
+    {
+      level: 'Concept',
+      q: 'What is Inversion of Control (IoC), compared to DIP?',
+      options: [
+        'A synonym for DIP.',
+        'The broader idea that the framework calls your code rather than your code calling the framework; a Spring container is an IoC container.',
+        'A Java language feature introduced in Java 8.',
+        'A way of reversing the order of method calls.'
+      ],
+      answer: 1,
+      why: 'IoC is the general idea of handing control to something else, and DI is one form of it. DIP is a narrower statement about which types your source code should name.',
+      review: { label: 'DIP → Core Concept', href: '#core' }
+    },
+    {
+      level: 'Practical',
+      q: 'A class calls ServiceLocator.get(OrderRepository.class) whenever it needs the repository. Is this a good way to follow DIP?',
+      options: [
+        'Yes, since it returns an interface type.',
+        'It is better than new, but it hides dependencies instead of declaring them, so the class still reaches out for what it needs.',
+        'Yes, it is the recommended approach in Spring.',
+        'No, because service locators cannot return interfaces.'
+      ],
+      answer: 1,
+      why: 'You cannot tell what the class needs by reading its constructor, and every test must configure the locator. Constructor injection states the requirements in the signature, which is why it is preferred.',
+      review: { label: 'DIP → Common Mistakes', href: '#mistakes' }
+    },
+    {
+      level: 'Scenario',
+      q: 'After a DIP refactor, which import direction shows it was done correctly?',
+      options: [
+        'The domain package imports classes from the infrastructure package.',
+        'The infrastructure package imports the domain interfaces, and the domain imports nothing technical.',
+        'Both packages import each other.',
+        'Neither package imports the other.'
+      ],
+      answer: 1,
+      why: 'That one-way arrow is the whole point: infrastructure depends on domain. If the domain still imports anything from infrastructure, the dependency was never inverted.',
+      review: { label: 'DIP → Deep Revision', href: '#deep-revision' }
+    },
+    {
+      level: 'Interview',
+      q: 'How does DIP relate to hexagonal (ports and adapters) architecture?',
+      options: [
+        'They are unrelated; hexagonal architecture is about microservices.',
+        'The "ports" are interfaces owned by the domain and the "adapters" implement them, which is DIP applied at the architecture level.',
+        'Hexagonal architecture removes the need for DIP.',
+        'Ports are database tables and adapters are REST controllers.'
+      ],
+      answer: 1,
+      why: 'Hexagonal architecture and Clean Architecture\'s dependency rule — "source dependencies point inward" — are both DIP scaled up from classes to whole layers.',
+      review: { label: 'DIP → Real-World Usage', href: '#real-world' }
+    },
+    {
+      level: 'Interview',
+      q: 'How do DIP and OCP support each other?',
+      options: [
+        'They conflict, so you must choose one.',
+        'DIP makes the service hold an abstraction, which is exactly what lets a new implementation extend behaviour without editing the service — the OCP payoff.',
+        'OCP applies to classes and DIP to packages, so they never meet.',
+        'DIP replaced OCP in modern design.'
+      ],
+      answer: 1,
+      why: 'Once OrderService depends on OrderRepository rather than a MySQL class, adding a Postgres implementation adds a file and edits no business code. DIP provides the seam, OCP describes the benefit.',
+      review: { label: 'DIP → Deep Revision', href: '#deep-revision' }
+    },
+    {
+      level: 'Scenario',
+      q: 'A team introduces IStringFormatter, IMathHelper and IDateUtils interfaces, each with exactly one permanent implementation. What is this?',
+      options: [
+        'Thorough DIP compliance.',
+        'Over-application — these dependencies are stable, so the indirection buys nothing.',
+        'Required for unit testing to work at all.',
+        'A performance improvement.'
+      ],
+      answer: 1,
+      why: 'There is nothing to swap and nothing to fake, so each interface adds a file to open while reading and no flexibility. Invert volatile dependencies, not stable utility code.',
+      review: { label: 'DIP → Common Misconceptions', href: '#misconceptions' }
+    },
+    {
+      level: 'Interview',
+      q: 'Which single check best proves that a refactoring achieved DIP rather than just adding an interface?',
+      options: [
+        'The project now has more interfaces than before.',
+        'The service uses @Autowired.',
+        'The interface is owned by the high-level module, expressed in domain language, and the domain has no technical imports.',
+        'The concrete class name ends with "Impl".'
+      ],
+      answer: 2,
+      why: 'Those three facts together are what an inversion actually means. An interface can exist, be injected and be named nicely while still living in the persistence package and mirroring JDBC — in which case nothing was inverted.',
+      review: { label: 'DIP → Interview Answer', href: '#interview-answer' }
+    }
+  ]
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open/Closed Principle (OCP) — my-notes</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <button class="icon-btn" id="menu-toggle" type="button" aria-label="Toggle menu">☰</button>
+  <a class="brand" href="../index.html">my<span>-notes</span></a>
+  <span class="crumb">SOLID &rsaquo; Open/Closed Principle</span>
+  <span class="spacer"></span>
+  <button class="icon-btn" id="theme-toggle" type="button">☾ Dark</button>
+</header>
+
+<div class="layout">
+<nav class="sidebar">
+  <h4>SOLID</h4>
+  <ul>
+    <li><a href="index.html">Overview &amp; Combined Test</a></li>
+    <li><a href="srp.html">S — Single Responsibility</a></li>
+    <li><a href="ocp.html" class="current">O — Open/Closed</a></li>
+    <li><a href="lsp.html">L — Liskov Substitution</a></li>
+    <li><a href="isp.html">I — Interface Segregation</a></li>
+    <li><a href="dip.html">D — Dependency Inversion</a></li>
+  </ul>
+
+  <h4>On this page</h4>
+  <ul class="toc">
+    <li><a href="#what-is-it">1. What Is It?</a></li>
+    <li><a href="#simple-words">2. In Very Simple Words</a></li>
+    <li><a href="#analogy">3. Real-Life Analogy</a></li>
+    <li><a href="#why">4. Why Does It Exist?</a></li>
+    <li><a href="#core">5. Core Concept</a></li>
+    <li><a href="#diagram">6. Transition Diagram</a></li>
+    <li><a href="#walkthrough" class="sub">↳ Visual Walkthrough</a></li>
+    <li><a href="#simple-example">7. Simple Example</a></li>
+    <li><a href="#java-example">8. Java Example</a></li>
+    <li><a href="#bad-design">9. Bad Design</a></li>
+    <li><a href="#improved-design">10. Improved Design</a></li>
+    <li><a href="#transition">11. How the Design Changed</a></li>
+    <li><a href="#real-world">12. Real-World Usage</a></li>
+    <li><a href="#mistakes">13. Common Mistakes</a></li>
+    <li><a href="#misconceptions">14. Common Misconceptions</a></li>
+    <li><a href="#interview-questions">15. Interview Questions</a></li>
+    <li><a href="#interview-answer">16. Interview Answer</a></li>
+    <li><a href="#quick-revision">17. Quick Revision</a></li>
+    <li><a href="#deep-revision">18. Deep Revision</a></li>
+    <li><a href="#related">19. Related Topics</a></li>
+    <li><a href="#test">20. Knowledge Test</a></li>
+    <li><a href="#review">21. Test Review</a></li>
+  </ul>
+</nav>
+
+<main class="content">
+
+<h1>Open/Closed Principle</h1>
+<p class="lede">The “O” in SOLID. Add new behaviour by writing new code, not by editing code that already works.</p>
+
+<div class="canonical">
+  <span class="note-title">Canonical meaning — use this definition everywhere</span>
+  <p>A class should be <b>open for extension</b> but <b>closed for modification</b>. You should be able to add new behaviour by <b>adding new code</b>, without editing the existing, already-tested code.</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="what-is-it"><span class="section-num">1.</span> What Is It?</h2>
+
+<p>The Open/Closed Principle (OCP) sounds contradictory the first time you read it. How can something be open and closed at the same time? The two words apply to two different things.</p>
+
+<div class="term">
+  <p><b>Open for extension</b> means you can give the class new behaviour. Example: today it supports card payments; tomorrow it should also support UPI.</p>
+</div>
+
+<div class="term">
+  <p><b>Closed for modification</b> means you do not have to open and edit the existing file to get that new behaviour. The old code stays exactly as it is — already written, already tested, already working.</p>
+</div>
+
+<p>Put together: <b>new behaviour arrives as a new class, not as a new <code>else if</code> inside an old class.</b></p>
+
+<!-- ===================================================== -->
+<h2 id="simple-words"><span class="section-num">2.</span> In Very Simple Words</h2>
+
+<p>If every new feature forces you to edit the same old file, that file is badly designed.</p>
+
+<p>Every time you edit working code, you can break it. If instead you can drop in a new class and the system picks it up, the old code never gets a chance to break. That is the whole point.</p>
+
+<div class="note">
+  <span class="note-title">The smell to look for</span>
+  <p>A long <code>if / else if</code> chain or a <code>switch</code> on a type, which grows by one branch every time the business adds an option. Each new option means editing — and re-testing — that same method.</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="analogy"><span class="section-num">3.</span> Real-Life Analogy</h2>
+
+<p>Think of the power socket in your wall.</p>
+
+<p>You can plug in a lamp, a laptop charger, a fan, or a phone charger. The socket supports all of them. But you never break open the wall and rewire the house to add a new device. The socket has a fixed shape — a contract — and any device that matches that shape just works.</p>
+
+<ul>
+  <li>The socket is <b>closed for modification</b>: the wiring never changes.</li>
+  <li>The socket is <b>open for extension</b>: any new device that fits the plug shape works immediately.</li>
+</ul>
+
+<p>Now imagine the opposite design: a wall with hard-wired appliances. To add a fan, an electrician must open the wall, cut into the existing wiring, and reconnect everything. Every addition risks breaking the lights that already worked.</p>
+
+<p><b>Connect it to code.</b> The plug shape is the interface. The devices are the implementation classes. Your service depends on the interface, so adding a new device (a new class) does not force you to rewire (edit) the service.</p>
+
+<!-- ===================================================== -->
+<h2 id="why"><span class="section-num">4.</span> Why Does It Exist?</h2>
+
+<p>Because editing working code is risky, and the risk grows with every edit.</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Problem</th><th>What it feels like in real work</th></tr>
+  <tr>
+    <td>Regression risk</td>
+    <td>You add a new payment type, and an existing one silently breaks because you touched a shared variable in the same method.</td>
+  </tr>
+  <tr>
+    <td>Re-testing everything</td>
+    <td>Because the old method changed, QA must re-test all the old branches, not just the new one.</td>
+  </tr>
+  <tr>
+    <td>Growing methods</td>
+    <td>The <code>if / else if</code> chain reaches 200 lines and nobody wants to touch it.</td>
+  </tr>
+  <tr>
+    <td>Shotgun surgery</td>
+    <td>Adding one new type means editing a switch in five different files — calculation, validation, display, export, logging.</td>
+  </tr>
+  <tr>
+    <td>Blocked teams</td>
+    <td>Two teams adding two new types both edit the same method, so they conflict.</td>
+  </tr>
+</table>
+</div>
+
+<p>OCP does not remove the work of writing the new behaviour. It removes the need to <b>disturb the behaviour that already works</b>.</p>
+
+<!-- ===================================================== -->
+<h2 id="core"><span class="section-num">5.</span> Core Concept</h2>
+
+<h3>The mechanism: abstraction plus polymorphism</h3>
+
+<div class="term">
+  <p><b>Abstraction</b> means describing <i>what</i> something can do without saying <i>how</i> it does it. In Java this is usually an <code>interface</code> or an abstract class.</p>
+</div>
+
+<div class="term">
+  <p><b>Polymorphism</b> means one variable of an interface type can hold many different implementations, and calling a method on it runs the right implementation automatically. This is what lets old code call new code it has never heard of.</p>
+</div>
+
+<p>The combination is what makes OCP work:</p>
+<ol>
+  <li>Find the part that keeps changing (the <b>axis of change</b>) — for example, “the list of payment types”.</li>
+  <li>Hide it behind an abstraction — <code>interface PaymentMethod</code>.</li>
+  <li>Make the stable code depend on that abstraction, never on the concrete types.</li>
+  <li>New behaviour = new class implementing the abstraction. The stable code is untouched.</li>
+</ol>
+
+<h3>“Closed” does not mean frozen forever</h3>
+
+<div class="note warn">
+  <span class="note-title">Important nuance</span>
+  <p>OCP is always <b>closed against a specific kind of change</b>, not against every possible change. A design closed against “new payment types” is still wide open to “payments now need a currency parameter” — that change edits the interface and every implementation.</p>
+  <p>You cannot be closed against everything. If you try, you end up with an unreadable, over-configurable mess. Pick the axis that actually changes in your product, and close against that one.</p>
+</div>
+
+<h3>Where the “new class” gets registered</h3>
+<p>Something must know that the new class exists. That is normally handled by:</p>
+<ul>
+  <li><b>Dependency injection</b> — Spring collects every <code>PaymentMethod</code> bean and injects the list.</li>
+  <li><b>A registry / map</b> — a small configuration class that maps a key to an implementation.</li>
+  <li><b>Java’s <code>ServiceLoader</code></b> — implementations declared in a file, discovered at runtime.</li>
+</ul>
+<p>Yes, in the registry approach the registry file still changes. That is fine: it is one tiny line of configuration, not business logic that can silently break.</p>
+
+<!-- ===================================================== -->
+<h2 id="diagram"><span class="section-num">6.</span> Transition Diagram</h2>
+
+<figure class="diagram">
+<svg viewBox="0 0 840 400" role="img" aria-label="Diagram showing a switch statement replaced by an interface with pluggable implementations">
+  <defs>
+    <marker id="arrOcp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" class="d-arrow"/>
+    </marker>
+    <marker id="arrOcpOpen" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <path d="M 1 1 L 11 6 L 1 11" class="d-line" fill="none"/>
+    </marker>
+  </defs>
+
+  <!-- BEFORE -->
+  <text x="180" y="20" class="d-title" text-anchor="middle">BEFORE — closed for extension</text>
+
+  <rect x="30" y="42" width="300" height="180" rx="10" class="d-box-bad"/>
+  <text x="180" y="66" class="d-title" text-anchor="middle">PaymentService</text>
+  <line x1="30" y1="76" x2="330" y2="76" class="d-line"/>
+  <text x="46" y="98"  class="d-mono">pay(type, amount) {</text>
+  <text x="60" y="120" class="d-mono">if (type == CARD) ...</text>
+  <text x="60" y="142" class="d-mono">else if (type == UPI) ...</text>
+  <text x="60" y="164" class="d-mono">else if (type == WALLET) ...</text>
+  <text x="60" y="186" class="d-mono">// + 1 branch per new type</text>
+  <text x="46" y="208" class="d-mono">}</text>
+
+  <rect x="30" y="238" width="300" height="46" rx="8" class="d-box"/>
+  <text x="180" y="257" class="d-label-bad" text-anchor="middle">New payment type = edit this file</text>
+  <text x="180" y="274" class="d-muted" text-anchor="middle">old branches must be re-tested every time</text>
+
+  <!-- ARROW -->
+  <path d="M 348 150 L 418 150" class="d-line" marker-end="url(#arrOcp)"/>
+  <text x="383" y="139" class="d-text" text-anchor="middle">hide the</text>
+  <text x="383" y="178" class="d-text" text-anchor="middle">axis of change</text>
+
+  <!-- AFTER -->
+  <text x="640" y="20" class="d-title" text-anchor="middle">AFTER — open for extension</text>
+
+  <rect x="440" y="42" width="140" height="46" rx="8" class="d-box"/>
+  <text x="510" y="61" class="d-title" text-anchor="middle">PaymentService</text>
+  <text x="510" y="78" class="d-muted" text-anchor="middle">never opened again</text>
+
+  <path d="M 582 65 L 648 65" class="d-line" marker-end="url(#arrOcp)"/>
+  <text x="615" y="56" class="d-muted" text-anchor="middle">uses</text>
+
+  <rect x="650" y="42" width="170" height="46" rx="8" class="d-box-acc"/>
+  <text x="735" y="61" class="d-title" text-anchor="middle">«interface»</text>
+  <text x="735" y="79" class="d-title" text-anchor="middle">PaymentMethod</text>
+
+  <!-- implements spine -->
+  <path d="M 612 330 L 612 108 L 735 108 L 735 92" class="d-line-dash" marker-end="url(#arrOcpOpen)"/>
+  <path d="M 612 150 L 648 150" class="d-line-dash"/>
+  <path d="M 612 206 L 648 206" class="d-line-dash"/>
+  <path d="M 612 262 L 648 262" class="d-line-dash"/>
+  <path d="M 612 318 L 648 318" class="d-line-dash"/>
+
+  <!-- implementations -->
+  <rect x="650" y="132" width="170" height="36" rx="8" class="d-box-good"/>
+  <text x="735" y="155" class="d-title" text-anchor="middle">CardPayment</text>
+
+  <rect x="650" y="188" width="170" height="36" rx="8" class="d-box-good"/>
+  <text x="735" y="211" class="d-title" text-anchor="middle">UpiPayment</text>
+
+  <rect x="650" y="244" width="170" height="36" rx="8" class="d-box-good"/>
+  <text x="735" y="267" class="d-title" text-anchor="middle">WalletPayment</text>
+
+  <rect x="650" y="300" width="170" height="36" rx="8" class="d-box-good" stroke-dasharray="5 4"/>
+  <text x="735" y="323" class="d-title" text-anchor="middle">CryptoPayment</text>
+
+  <text x="600" y="322" class="d-label-good" text-anchor="end">added today ›</text>
+  <text x="700" y="360" class="d-muted" text-anchor="middle">a new type edits nothing above</text>
+</svg>
+<figcaption>The growing <code>switch</code> becomes an interface. <code>PaymentService</code> depends only on <code>PaymentMethod</code>, so adding <code>CryptoPayment</code> adds a file and edits nothing.</figcaption>
+</figure>
+
+<h3 id="walkthrough">Visual Walkthrough — step by step</h3>
+<p class="scene-hint">Watch the <code>if / else</code> chain turn into pluggable classes. The boxes <b>move</b> between steps, so you can see each branch leave the service. Use <b>Next</b>, the dots, or the ← → arrow keys.</p>
+
+<div id="scene"></div>
+
+<!-- ===================================================== -->
+<h2 id="simple-example"><span class="section-num">7.</span> Simple Example</h2>
+
+<p>A shop gives discounts based on customer type.</p>
+
+<p><b>First version, written as rules inside one method:</b></p>
+<ul>
+  <li>Regular customer → 0%</li>
+  <li>Silver customer → 5%</li>
+  <li>Gold customer → 10%</li>
+</ul>
+
+<p>Now marketing says: “add a Platinum tier at 15%, and add a Festival discount of 20% that only applies in December.” With the if-else version, you open that method and edit it — and now every existing tier is in the blast radius of your change.</p>
+
+<p>With OCP, each tier is its own small piece of code. Adding Platinum means writing Platinum. Gold is not even opened, so Gold cannot break.</p>
+
+<!-- ===================================================== -->
+<h2 id="java-example"><span class="section-num">8.</span> Java Example</h2>
+
+<p>Here is that discount rule, both ways, in the shortest form possible.</p>
+
+<p class="code-label bad">Bad</p>
+<pre class="bad"><code><span class="k">public class</span> <span class="t">DiscountCalculator</span> {
+    <span class="k">public double</span> discountFor(<span class="t">String</span> customerType, <span class="k">double</span> amount) {
+        <span class="k">if</span> (<span class="s">"REGULAR"</span>.equals(customerType)) <span class="k">return</span> <span class="t">0</span>;
+        <span class="k">if</span> (<span class="s">"SILVER"</span>.equals(customerType))  <span class="k">return</span> amount * <span class="t">0.05</span>;
+        <span class="k">if</span> (<span class="s">"GOLD"</span>.equals(customerType))    <span class="k">return</span> amount * <span class="t">0.10</span>;
+        <span class="k">return</span> <span class="t">0</span>;   <span class="c">// and one more line for every new tier, forever</span>
+    }
+}</code></pre>
+
+<p class="code-label good">Good</p>
+<pre class="good"><code><span class="k">public interface</span> <span class="t">DiscountPolicy</span> {
+    <span class="k">double</span> discountFor(<span class="k">double</span> amount);
+}
+
+<span class="k">public class</span> <span class="t">RegularDiscount</span> <span class="k">implements</span> <span class="t">DiscountPolicy</span> {
+    <span class="k">public double</span> discountFor(<span class="k">double</span> amount) { <span class="k">return</span> <span class="t">0</span>; }
+}
+
+<span class="k">public class</span> <span class="t">SilverDiscount</span> <span class="k">implements</span> <span class="t">DiscountPolicy</span> {
+    <span class="k">public double</span> discountFor(<span class="k">double</span> amount) { <span class="k">return</span> amount * <span class="t">0.05</span>; }
+}
+
+<span class="k">public class</span> <span class="t">GoldDiscount</span> <span class="k">implements</span> <span class="t">DiscountPolicy</span> {
+    <span class="k">public double</span> discountFor(<span class="k">double</span> amount) { <span class="k">return</span> amount * <span class="t">0.10</span>; }
+}
+
+<span class="c">// Adding PLATINUM later = one new file. Nothing above is opened.</span>
+<span class="k">public class</span> <span class="t">PlatinumDiscount</span> <span class="k">implements</span> <span class="t">DiscountPolicy</span> {
+    <span class="k">public double</span> discountFor(<span class="k">double</span> amount) { <span class="k">return</span> amount * <span class="t">0.15</span>; }
+}</code></pre>
+
+<!-- ===================================================== -->
+<h2 id="bad-design"><span class="section-num">9.</span> Bad Design</h2>
+
+<p>A fuller example, closer to real code. Notice how one new payment type spreads across the class.</p>
+
+<p class="code-label bad">Bad — every new payment type edits this class</p>
+<pre class="bad"><code><span class="k">public class</span> <span class="t">PaymentService</span> {
+
+    <span class="k">public void</span> pay(<span class="t">String</span> type, <span class="k">double</span> amount) {
+        <span class="k">if</span> (<span class="s">"CARD"</span>.equals(type)) {
+            validateCard();
+            chargeCard(amount);
+        } <span class="k">else if</span> (<span class="s">"UPI"</span>.equals(type)) {
+            validateUpiId();
+            chargeUpi(amount);
+        } <span class="k">else if</span> (<span class="s">"WALLET"</span>.equals(type)) {
+            checkWalletBalance(amount);
+            debitWallet(amount);
+        } <span class="k">else</span> {
+            <span class="k">throw new</span> <span class="t">IllegalArgumentException</span>(<span class="s">"Unknown payment type: "</span> + type);
+        }
+    }
+
+    <span class="k">public double</span> feeFor(<span class="t">String</span> type, <span class="k">double</span> amount) {
+        <span class="k">if</span> (<span class="s">"CARD"</span>.equals(type))   <span class="k">return</span> amount * <span class="t">0.02</span>;
+        <span class="k">if</span> (<span class="s">"UPI"</span>.equals(type))    <span class="k">return</span> <span class="t">0</span>;
+        <span class="k">if</span> (<span class="s">"WALLET"</span>.equals(type)) <span class="k">return</span> amount * <span class="t">0.01</span>;
+        <span class="k">return</span> <span class="t">0</span>;
+    }
+}</code></pre>
+
+<h3>What actually goes wrong here</h3>
+<ul>
+  <li><b>Shotgun surgery.</b> Adding <code>CRYPTO</code> means editing <code>pay()</code> <i>and</i> <code>feeFor()</code> — and usually a display switch and a report switch in other files too. Miss one, and you get a silent bug: the payment works but the fee is zero.</li>
+  <li><b>Full re-test.</b> Card and UPI logic sit in a method you just modified, so every branch must be verified again.</li>
+  <li><b>Merge conflicts.</b> Two developers adding two payment types edit the same two methods.</li>
+  <li><b>The class knows too much.</b> <code>PaymentService</code> contains card rules, UPI rules and wallet rules, so it also violates <a href="srp.html">SRP</a>.</li>
+</ul>
+
+<!-- ===================================================== -->
+<h2 id="improved-design"><span class="section-num">10.</span> Improved Design</h2>
+
+<p class="code-label good">Good — behaviour lives behind an interface</p>
+<pre class="good"><code><span class="c">// The contract. This is the "socket shape".</span>
+<span class="k">public interface</span> <span class="t">PaymentMethod</span> {
+    <span class="t">String</span> type();                 <span class="c">// "CARD", "UPI", ...</span>
+    <span class="k">void</span>   pay(<span class="k">double</span> amount);
+    <span class="k">double</span> feeFor(<span class="k">double</span> amount);
+}
+
+<span class="k">public class</span> <span class="t">CardPayment</span> <span class="k">implements</span> <span class="t">PaymentMethod</span> {
+    <span class="k">public</span> <span class="t">String</span> type()                   { <span class="k">return</span> <span class="s">"CARD"</span>; }
+    <span class="k">public void</span>   pay(<span class="k">double</span> amount)      { validateCard(); chargeCard(amount); }
+    <span class="k">public double</span> feeFor(<span class="k">double</span> amount)   { <span class="k">return</span> amount * <span class="t">0.02</span>; }
+}
+
+<span class="k">public class</span> <span class="t">UpiPayment</span> <span class="k">implements</span> <span class="t">PaymentMethod</span> {
+    <span class="k">public</span> <span class="t">String</span> type()                   { <span class="k">return</span> <span class="s">"UPI"</span>; }
+    <span class="k">public void</span>   pay(<span class="k">double</span> amount)      { validateUpiId(); chargeUpi(amount); }
+    <span class="k">public double</span> feeFor(<span class="k">double</span> amount)   { <span class="k">return</span> <span class="t">0</span>; }
+}</code></pre>
+
+<p>And the service that never changes again:</p>
+
+<pre class="good"><code><span class="k">public class</span> <span class="t">PaymentService</span> {
+
+    <span class="k">private final</span> <span class="t">Map</span>&lt;<span class="t">String</span>, <span class="t">PaymentMethod</span>&gt; methods;
+
+    <span class="c">// Spring can inject every PaymentMethod bean it finds.</span>
+    <span class="k">public</span> <span class="t">PaymentService</span>(<span class="t">List</span>&lt;<span class="t">PaymentMethod</span>&gt; available) {
+        <span class="k">this</span>.methods = available.stream()
+            .collect(<span class="t">Collectors</span>.toMap(<span class="t">PaymentMethod</span>::type, m -&gt; m));
+    }
+
+    <span class="k">public void</span> pay(<span class="t">String</span> type, <span class="k">double</span> amount) {
+        method(type).pay(amount);
+    }
+
+    <span class="k">public double</span> feeFor(<span class="t">String</span> type, <span class="k">double</span> amount) {
+        <span class="k">return</span> method(type).feeFor(amount);
+    }
+
+    <span class="k">private</span> <span class="t">PaymentMethod</span> method(<span class="t">String</span> type) {
+        <span class="t">PaymentMethod</span> m = methods.get(type);
+        <span class="k">if</span> (m == <span class="k">null</span>) <span class="k">throw new</span> <span class="t">IllegalArgumentException</span>(<span class="s">"Unknown payment type: "</span> + type);
+        <span class="k">return</span> m;
+    }
+}</code></pre>
+
+<p class="code-label good">Adding a new type</p>
+<pre class="good"><code><span class="c">// One new file. PaymentService, CardPayment and UpiPayment are not opened.</span>
+<span class="k">public class</span> <span class="t">CryptoPayment</span> <span class="k">implements</span> <span class="t">PaymentMethod</span> {
+    <span class="k">public</span> <span class="t">String</span> type()                 { <span class="k">return</span> <span class="s">"CRYPTO"</span>; }
+    <span class="k">public void</span>   pay(<span class="k">double</span> amount)    { <span class="c">/* ... */</span> }
+    <span class="k">public double</span> feeFor(<span class="k">double</span> amount) { <span class="k">return</span> amount * <span class="t">0.005</span>; }
+}</code></pre>
+
+<div class="note good">
+  <span class="note-title">Why this is genuinely better</span>
+  <p>The compiler now helps you. In the bad version, forgetting the fee branch compiled fine and shipped a bug. In the good version, a new payment class <b>must</b> implement <code>feeFor</code> — you physically cannot forget it.</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="transition"><span class="section-num">11.</span> How the Design Changed</h2>
+
+<div class="table-wrap">
+<table>
+  <tr><th></th><th>Before</th><th>After</th></tr>
+  <tr><td>Adding a payment type</td><td>Edit 2+ methods in an existing class</td><td>Add 1 new class</td></tr>
+  <tr><td>Risk to existing types</td><td>High — you edit the method they live in</td><td>None — their files are not opened</td></tr>
+  <tr><td>Forgetting a case</td><td>Compiles fine, fails at runtime</td><td>Does not compile</td></tr>
+  <tr><td>Re-testing</td><td>All branches</td><td>Only the new class</td></tr>
+  <tr><td>Two devs adding two types</td><td>Conflict in the same method</td><td>Two separate new files</td></tr>
+  <tr><td>Code to read to understand CARD</td><td>The whole service</td><td>One 10-line class</td></tr>
+</table>
+</div>
+
+<p>What actually changed conceptually: the <b>decision about which behaviour to run</b> moved from an <code>if</code> written by hand to polymorphic dispatch done by the language. The language never forgets a branch.</p>
+
+<!-- ===================================================== -->
+<h2 id="real-world"><span class="section-num">12.</span> Real-World Usage</h2>
+
+<ul>
+  <li><b><code>Comparator</code> in Java.</b> <code>Collections.sort()</code> has never been modified to support your class. You pass a new <code>Comparator</code>, and the sorting code — closed for modification — uses it. Textbook OCP.</li>
+  <li><b>Servlet filters and Spring interceptors.</b> You add a new filter class; the request pipeline itself is not edited.</li>
+  <li><b>JDBC drivers.</b> Your code calls <code>DriverManager.getConnection(...)</code>. Support for a new database arrives as a new driver JAR, not as a patch to the JDK.</li>
+  <li><b>Spring Boot auto-configuration.</b> Adding a starter dependency adds behaviour without touching the framework.</li>
+  <li><b>Jackson serializers, logging appenders, validation constraints.</b> All the same shape: a fixed engine plus pluggable implementations.</li>
+  <li><b>The Strategy pattern.</b> OCP is the principle; Strategy is the most common pattern used to achieve it. Template Method, Decorator and Observer are other common ways.</li>
+</ul>
+
+<!-- ===================================================== -->
+<h2 id="mistakes"><span class="section-num">13.</span> Common Mistakes</h2>
+
+<ol>
+  <li><b>Guessing the axis of change too early.</b> Creating an interface for something that never varies gives you all the indirection and none of the benefit. Wait until you see the second variation, then abstract.</li>
+  <li><b>Interfaces with exactly one implementation, forever.</b> If nothing else will ever implement it, the interface is just an extra file to open while reading the code.</li>
+  <li><b>Closing against the wrong thing.</b> You made payment types pluggable, but the real change requests are all about currencies. You paid the cost and got nothing.</li>
+  <li><b>Replacing the switch with a giant configuration file.</b> The complexity moved; it did not disappear. Now it is untyped and the compiler cannot help.</li>
+  <li><b>Thinking OCP forbids all editing.</b> Bug fixes edit code. Changing an existing requirement edits code. OCP is about <i>adding new behaviour of a kind you anticipated</i>.</li>
+  <li><b>Deep inheritance chains.</b> Using <code>extends</code> five levels deep to "extend" behaviour makes the code harder to follow than the switch it replaced. Prefer implementing an interface (composition) over long inheritance chains.</li>
+</ol>
+
+<!-- ===================================================== -->
+<h2 id="misconceptions"><span class="section-num">14.</span> Common Misconceptions</h2>
+
+<div class="table-wrap">
+<table>
+  <tr><th>People often think…</th><th>Actually…</th></tr>
+  <tr><td>“OCP means you can never modify a class.”</td><td>You can. OCP is about not having to modify it <i>to add new behaviour of an expected kind</i>. Bug fixes and requirement changes are normal.</td></tr>
+  <tr><td>“OCP requires inheritance.”</td><td>Interfaces and composition are the usual and preferred way. Inheritance is one option, often the worse one.</td></tr>
+  <tr><td>“Every <code>if</code> violates OCP.”</td><td>No. An <code>if</code> checking <code>amount &gt; 1000</code> is business logic. The problem is an <code>if</code> that grows a branch every time a new <i>type</i> is added.</td></tr>
+  <tr><td>“OCP means abstract everything up front.”</td><td>That is speculative generality, and it usually guesses wrong. Abstract the axis you have actually seen change.</td></tr>
+  <tr><td>“If a registry or config file changes, OCP is violated.”</td><td>Registering a new implementation is configuration, not business logic. The tested behaviour is still untouched.</td></tr>
+  <tr><td>“OCP is just the Strategy pattern.”</td><td>Strategy is one way to achieve OCP. Decorator, Template Method, Observer and plugin loading are others.</td></tr>
+</table>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="interview-questions"><span class="section-num">15.</span> Interview Questions</h2>
+
+<ol>
+  <li>What does “open for extension, closed for modification” mean?</li>
+  <li>How can something be open and closed at the same time?</li>
+  <li>Which language features make OCP possible in Java?</li>
+  <li>Show me a switch statement and refactor it to follow OCP.</li>
+  <li>Does every <code>if-else</code> violate OCP?</li>
+  <li>What does “closed against a specific axis of change” mean?</li>
+  <li>How does OCP relate to the Strategy pattern?</li>
+  <li>What is the cost of applying OCP? When should you not apply it?</li>
+  <li>If adding a new implementation still requires editing a Spring configuration class, is OCP violated?</li>
+  <li>How does OCP relate to SRP and DIP?</li>
+</ol>
+
+<!-- ===================================================== -->
+<h2 id="interview-answer"><span class="section-num">16.</span> Interview Answer</h2>
+
+<div class="note">
+  <span class="note-title">Say this</span>
+  <p>“OCP says I should be able to add new behaviour by adding new code, not by editing code that already works. The way to do it in Java is to find the thing that keeps changing — say, the list of payment types — put it behind an interface, and make the rest of the system depend only on that interface. Then a new payment type is a new class, and the service that uses it is never opened.</p>
+  <p>The practical benefit is that the old behaviour cannot break, because its file was not touched, and the compiler forces the new class to implement every method, so I cannot forget a case the way I would with a switch.</p>
+  <p>The important nuance is that you are always closed against a <i>specific</i> kind of change, not all change. If I close against new payment types but the business keeps changing currency handling, I paid for an abstraction that does not help. So I wait until I have actually seen the axis vary before abstracting it — otherwise it is speculative generality.”</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="quick-revision"><span class="section-num">17.</span> Quick Revision</h2>
+
+<div class="note good">
+  <span class="note-title">30 seconds</span>
+  <p><b>OCP:</b> add new behaviour by adding new code, not by editing tested code.</p>
+  <p><b>Analogy:</b> a wall socket — plug in any device, never rewire the wall.</p>
+  <p><b>Smell:</b> an <code>if / else if</code> or <code>switch</code> on a type that grows a branch per feature, often duplicated across several methods.</p>
+  <p><b>Fix:</b> interface for the varying behaviour → one implementation per case → stable code depends only on the interface → wire them up with DI or a registry.</p>
+  <p><b>Gain:</b> old code cannot break; the compiler catches forgotten cases.</p>
+  <p><b>Cost:</b> more types and indirection. Only close against an axis you have actually seen change.</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="deep-revision"><span class="section-num">18.</span> Deep Revision</h2>
+
+<h3>The definition, precisely</h3>
+<p>A class should be open for extension but closed for modification: new behaviour arrives as new code, while existing, working code stays untouched. In Java this is achieved with abstraction (an interface) plus polymorphism (the runtime picks the right implementation).</p>
+
+<h3>Why it works</h3>
+<p>Untouched code cannot regress. The bug risk of any change is roughly proportional to how much existing logic you had to open and edit. If the change is confined to a brand-new file, the old behaviour has no path to break, and the old tests stay meaningful.</p>
+
+<h3>The practical procedure</h3>
+<ol>
+  <li>Find the <code>if / switch</code> that grows with every feature request.</li>
+  <li>Name the thing that varies — that is your axis of change.</li>
+  <li>Define an interface that captures everything that varies along that axis (all branches, not just one method).</li>
+  <li>Move each branch into its own implementing class.</li>
+  <li>Make the caller hold the interface, and select the implementation via a map, DI, or <code>ServiceLoader</code>.</li>
+  <li>Verify: adding a hypothetical new case should touch zero existing behaviour files.</li>
+</ol>
+
+<h3>When to deliberately not apply it</h3>
+<ul>
+  <li>There is only one case and no realistic second one.</li>
+  <li>The set of cases is genuinely fixed (days of the week, the four suits in a deck).</li>
+  <li>You cannot yet tell which axis varies. Write the <code>if</code>, wait for the second case, then refactor. Two cases is a hint; three is a signal.</li>
+</ul>
+
+<h3>How it connects to the other principles</h3>
+<ul>
+  <li><b>SRP</b> comes first: a class doing one job has one obvious extension point.</li>
+  <li><b>LSP</b> is what keeps OCP honest: if a new implementation misbehaves when substituted, the “closed” caller breaks anyway.</li>
+  <li><b>DIP</b> is the wiring: the caller depends on the abstraction, and the concrete class is supplied from outside.</li>
+</ul>
+
+<!-- ===================================================== -->
+<h2 id="related"><span class="section-num">19.</span> Related Topics</h2>
+<ul>
+  <li><a href="index.html">SOLID Overview</a> — how all five principles fit together</li>
+  <li><a href="srp.html">Single Responsibility Principle</a> — one class, one reason to change</li>
+  <li><a href="lsp.html">Liskov Substitution Principle</a> — subclasses must be safely substitutable</li>
+  <li><a href="dip.html">Dependency Inversion Principle</a> — depend on abstractions</li>
+</ul>
+
+<!-- ===================================================== -->
+<h2 id="test"><span class="section-num">20.</span> Knowledge Test</h2>
+<p>20 questions. Pick an answer, submit it, and you will see whether it was right along with the explanation. Your result and full review appear in <a href="#review">section 21</a> after you answer everything.</p>
+
+<div id="quiz" class="quiz"></div>
+
+<!-- ===================================================== -->
+<h2 id="review"><span class="section-num">21.</span> Test Review</h2>
+<p class="quiz-hint" data-quiz-placeholder>Your score and an answer-by-answer review will appear here once you have answered all 20 questions and pressed <b>Show Result</b>.</p>
+<div id="quiz-review"></div>
+
+<div class="pager">
+  <a class="prev" href="srp.html"><span class="dir">Previous</span><span class="ttl">Single Responsibility Principle</span></a>
+  <a class="next" href="lsp.html"><span class="dir">Next</span><span class="ttl">Liskov Substitution Principle</span></a>
+</div>
+
+<p class="foot">my-notes · SOLID · Open/Closed Principle</p>
+
+</main>
+</div>
+
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/scene.js"></script>
+<script src="../assets/js/quiz.js"></script>
+<script>
+/* ---- Visual walkthrough: a growing switch becomes pluggable classes ---- */
+(function () {
+var n = sceneNode, e = sceneEdge;
+
+initScene({
+  mount: '#scene',
+  width: 820,
+  height: 440,
+  steps: [
+
+  { title: 'The bad design', tone: 'bad',
+    caption: 'One service holds every payment type, in two separate switches.',
+    bullets: [
+      'The behaviour for one payment type is scattered across <code>pay()</code> and <code>feeFor()</code>.',
+      'Both methods enumerate the same list of types, by hand.',
+      'Each list grows by one branch every time the business adds an option.'
+    ],
+    nodes: [
+      n('client', 10, 190, 140, 60, { l: 'Checkout<br>Controller' }),
+      n('svc', 210, 30, 300, 380, { t: 'container', s: 'bad', l: 'PaymentService', sub: 'two switches, one per method' }),
+      n('p1', 230, 96, 260, 42, { t: 'chip', l: 'pay(): if CARD …' }),
+      n('p2', 230, 146, 260, 42, { t: 'chip', l: 'else if UPI …' }),
+      n('p3', 230, 196, 260, 42, { t: 'chip', l: 'else if WALLET …' }),
+      n('f1', 230, 264, 260, 42, { t: 'chip', l: 'feeFor(): CARD → 2%' }),
+      n('f2', 230, 314, 260, 42, { t: 'chip', l: 'UPI → 0%, WALLET → 1%' }),
+      n('gw', 556, 190, 240, 60, { t: 'db', l: 'payment gateways' })
+    ],
+    edges: [e('client', 'svc'), e('svc', 'gw', { s: 'bad' })],
+    code: { file: 'PaymentService.java', tone: 'bad', note: 'the same list, written twice', marks: { bad: [4, 5, 6, 11, 12, 13] }, src:
+`public class PaymentService {
+
+    public void pay(String type, double amount) {
+        if ("CARD".equals(type))         { chargeCard(amount); }
+        else if ("UPI".equals(type))     { chargeUpi(amount); }
+        else if ("WALLET".equals(type))  { debitWallet(amount); }
+        else throw new IllegalArgumentException(type);
+    }
+
+    public double feeFor(String type, double amount) {
+        if ("CARD".equals(type))   return amount * 0.02;
+        if ("UPI".equals(type))    return 0;
+        if ("WALLET".equals(type)) return amount * 0.01;
+        return 0;
+    }
+}` } },
+
+  { title: 'Now add one payment type', tone: 'bad',
+    caption: 'A single new requirement reaches into two tested methods.',
+    bullets: [
+      'CRYPTO means editing <code>pay()</code> <b>and</b> <code>feeFor()</code> — and usually a display and a report switch elsewhere.',
+      'Miss one and it still compiles: the payment succeeds while the fee is silently zero.',
+      'Because you edited the method, every existing branch has to be re-tested.'
+    ],
+    nodes: [
+      n('client', 10, 190, 140, 60, { s: 'dim', l: 'Checkout<br>Controller' }),
+      n('svc', 210, 30, 300, 380, { t: 'container', s: 'break', l: 'PaymentService', sub: 'reopened for every new type' }),
+      n('p1', 230, 96, 260, 42, { t: 'chip', s: 'break', l: 'pay(): if CARD …' }),
+      n('p2', 230, 146, 260, 42, { t: 'chip', s: 'break', l: 'else if UPI …' }),
+      n('p3', 230, 196, 260, 42, { t: 'chip', s: 'break', l: 'else if WALLET …' }),
+      n('f1', 230, 264, 260, 42, { t: 'chip', s: 'break', l: 'feeFor(): CARD → 2%' }),
+      n('f2', 230, 314, 260, 42, { t: 'chip', s: 'break', l: 'UPI → 0%, WALLET → 1%' }),
+      n('req', 556, 60, 246, 56, { t: 'note', s: 'break', l: 'New requirement:<br>accept CRYPTO' }),
+      n('m1', 556, 162, 246, 46, { t: 'note', s: 'break', l: 'edit pay() …' }),
+      n('m2', 556, 222, 246, 46, { t: 'note', s: 'break', l: '… and edit feeFor()' }),
+      n('m3', 556, 296, 246, 76, { t: 'note', s: 'break', l: 'forget one and it still<br>compiles — the fee is<br>silently zero' })
+    ],
+    edges: [e('req', 'm1', { s: 'break' }), e('m1', 'p1', { s: 'break' }), e('m2', 'f1', { s: 'break' })],
+    code: { file: 'the diff nobody wants to review', tone: 'bad', note: 'two methods, one feature', marks: { bad: [4, 9] }, src:
+`  public void pay(String type, double amount) {
+      if ("CARD".equals(type))        { chargeCard(amount); }
+      else if ("UPI".equals(type))    { chargeUpi(amount); }
++     else if ("CRYPTO".equals(type)) { chargeCrypto(amount); }
+
+  public double feeFor(String type, double amount) {
+      if ("CARD".equals(type))   return amount * 0.02;
+      if ("UPI".equals(type))    return 0;
++     if ("CRYPTO".equals(type)) return amount * 0.005;
+
+// Forget the second edit and CRYPTO pays no fee. It compiles fine.` } },
+
+  { title: 'Hide the axis of change',
+    caption: 'Name the thing that keeps varying, and put it behind an interface.',
+    bullets: [
+      'The axis of change here is <b>the payment type</b> — so that is what gets an abstraction.',
+      'The interface must cover <i>everything</i> that varies along that axis: paying and the fee.',
+      'Each old branch becomes its own class; the two switches disappear together.'
+    ],
+    nodes: [
+      n('client', 10, 190, 140, 60, { l: 'Checkout<br>Controller' }),
+      n('svc', 200, 190, 190, 64, { l: 'PaymentService', sub: 'picks, never decides' }),
+      n('face', 430, 182, 200, 76, { t: 'iface', tag: 'interface', l: 'PaymentMethod', sub: 'pay() · feeFor()' }),
+      n('p1', 670, 40, 140, 52, { l: 'CardPayment' }),
+      n('p2', 670, 112, 140, 52, { l: 'UpiPayment' }),
+      n('p3', 670, 184, 140, 52, { l: 'WalletPayment' })
+    ],
+    edges: [e('client', 'svc'), e('svc', 'face', { label: 'uses' }),
+            e('p1', 'face', { k: 'impl' }), e('p2', 'face', { k: 'impl' }), e('p3', 'face', { k: 'impl' })],
+    code: { file: 'PaymentMethod.java', note: 'one contract for the whole axis', src:
+`public interface PaymentMethod {
+    String type();                  // "CARD", "UPI", ...
+    void   pay(double amount);
+    double feeFor(double amount);
+}
+
+// Every branch of BOTH old switches now lives in one class,
+// so a payment type can no longer be half-implemented.` } },
+
+  { title: 'The good design', tone: 'good',
+    caption: 'PaymentService depends only on the interface, so it never changes again.',
+    bullets: [
+      'The service looks the payment method up and delegates — no branching left.',
+      'Spring can inject every <code>PaymentMethod</code> bean it finds, so registration is automatic.',
+      'To understand CARD you now read one ten-line class, not the whole service.'
+    ],
+    nodes: [
+      n('client', 10, 190, 140, 60, { s: 'good', l: 'Checkout<br>Controller' }),
+      n('svc', 200, 190, 190, 64, { s: 'good', l: 'PaymentService', sub: 'closed for modification' }),
+      n('face', 430, 182, 200, 76, { t: 'iface', tag: 'interface', l: 'PaymentMethod', sub: 'pay() · feeFor()' }),
+      n('p1', 670, 40, 140, 52, { s: 'good', l: 'CardPayment', sub: 'fee 2%' }),
+      n('p2', 670, 112, 140, 52, { s: 'good', l: 'UpiPayment', sub: 'fee 0' }),
+      n('p3', 670, 184, 140, 52, { s: 'good', l: 'WalletPayment', sub: 'fee 1%' })
+    ],
+    edges: [e('client', 'svc', { s: 'good' }), e('svc', 'face', { s: 'good', label: 'uses' }),
+            e('p1', 'face', { k: 'impl' }), e('p2', 'face', { k: 'impl' }), e('p3', 'face', { k: 'impl' })],
+    code: { file: 'PaymentService.java', tone: 'good', note: 'no branching left', marks: { good: [11, 12, 13, 14, 15] }, src:
+`public class PaymentService {
+
+    private final Map<String, PaymentMethod> methods;
+
+    public PaymentService(List<PaymentMethod> available) {
+        this.methods = available.stream()
+            .collect(Collectors.toMap(PaymentMethod::type, m -> m));
+    }
+
+    public void pay(String type, double amount) {
+        methods.get(type).pay(amount);
+    }
+
+    public double feeFor(String type, double amount) {
+        return methods.get(type).feeFor(amount);
+    }
+}` } },
+
+  { title: 'Open for extension', tone: 'good',
+    caption: 'CRYPTO arrives as one new file. Nothing above it is opened.',
+    bullets: [
+      'The service, the interface and the three existing payment classes are untouched.',
+      'Their tests stay green and stay meaningful, because their code did not change.',
+      'The compiler now forces <code>feeFor()</code> to exist — the silent-zero bug is impossible.'
+    ],
+    nodes: [
+      n('client', 10, 190, 140, 60, { s: 'dim', l: 'Checkout<br>Controller' }),
+      n('svc', 200, 190, 190, 64, { s: 'dim', l: 'PaymentService', sub: 'not opened' }),
+      n('face', 430, 182, 200, 76, { t: 'iface', s: 'dim', tag: 'interface', l: 'PaymentMethod' }),
+      n('p1', 670, 40, 140, 52, { s: 'dim', l: 'CardPayment' }),
+      n('p2', 670, 112, 140, 52, { s: 'dim', l: 'UpiPayment' }),
+      n('p3', 670, 184, 140, 52, { s: 'dim', l: 'WalletPayment' }),
+      n('p4', 670, 256, 140, 52, { s: 'new', l: 'CryptoPayment', sub: 'added today' }),
+      n('note', 156, 300, 380, 66, { t: 'note', s: 'good', l: 'files edited to add CRYPTO: <b>0</b><br>files created: <b>1</b>' })
+    ],
+    edges: [e('client', 'svc', { s: 'dim' }), e('svc', 'face', { s: 'dim' }),
+            e('p1', 'face', { k: 'impl' }), e('p2', 'face', { k: 'impl' }), e('p3', 'face', { k: 'impl' }),
+            e('p4', 'face', { k: 'impl' })],
+    code: { file: 'CryptoPayment.java', tone: 'good', note: 'the entire change', marks: { good: [1, 2, 3, 4, 5] }, src:
+`public class CryptoPayment implements PaymentMethod {
+    public String type()                 { return "CRYPTO"; }
+    public void   pay(double amount)     { /* ... */ }
+    public double feeFor(double amount)  { return amount * 0.005; }
+}
+
+// You cannot compile this class without feeFor().
+// The bug the old switch allowed no longer has a way in.` } }
+
+,
+
+  { title: 'Real-world shape', tone: 'good',
+    caption: 'The same idea as the wall socket from section 3.',
+    bullets: [
+      'A hard-wired appliance means an electrician cuts into the wiring for every addition.',
+      'A socket fixes the shape once, and any device that matches it simply works.',
+      'The socket is the interface; the devices are <code>CardPayment</code>, <code>UpiPayment</code>, <code>CryptoPayment</code>.'
+    ],
+    nodes: [
+      n('bad', 50, 140, 320, 160, { t: 'real', s: 'break', em: '🧱', l: 'Appliance wired into the wall',
+        sub: 'to add a fan, an electrician cuts<br>into the wiring that already worked' }),
+      n('lamp', 500, 30, 270, 100, { t: 'real', s: 'good', em: '💡', l: 'Lamp',
+        sub: 'plugs in — the wall is<br>never opened' }),
+      n('charger', 500, 156, 270, 100, { t: 'real', s: 'good', em: '🔌', l: 'Phone charger',
+        sub: 'plugs in — the wall is<br>never opened' }),
+      n('fan', 500, 282, 270, 100, { t: 'real', s: 'new', em: '🌀', l: 'Fan',
+        sub: 'bought today — still<br>no electrician needed' })
+    ],
+    edges: [e('bad', 'lamp', { s: 'good' }), e('bad', 'charger', { s: 'good' }), e('bad', 'fan', { s: 'good' })],
+    code: { file: 'the same idea, in two vocabularies', tone: 'good', note: 'socket → code', src:
+`//  the plug shape          ->  interface PaymentMethod
+//  lamp / charger / fan    ->  CardPayment / UpiPayment / CryptoPayment
+//  the wall wiring         ->  PaymentService
+//
+//  "Do I need an electrician?"  ==  "Do I have to edit tested code?"
+//
+//  Buying a fan does not change the house.
+//  Adding CRYPTO does not change PaymentService.` } }
+
+  ]
+});
+})();
+</script>
+
+<script>
+initQuiz({
+  mount: '#quiz',
+  reviewMount: '#quiz-review',
+  questions: [
+    {
+      level: 'Basic',
+      q: 'What does "open for extension, closed for modification" mean?',
+      options: [
+        'The class can be extended with new behaviour without editing its existing code.',
+        'The class must be declared final so nobody can change it.',
+        'The class must be public but its fields must be private.',
+        'The class can be edited freely but must never be extended.'
+      ],
+      answer: 0,
+      why: '"Open for extension" means new behaviour can be added. "Closed for modification" means you do not have to open and edit the existing, tested file to add it. The two words apply to two different things, which is why the phrase sounds contradictory at first.',
+      review: { label: 'OCP → What Is It?', href: '#what-is-it' }
+    },
+    {
+      level: 'Basic',
+      q: 'Which two Java features make OCP possible in practice?',
+      options: [
+        'Static methods and final fields.',
+        'Abstraction (interfaces) and polymorphism.',
+        'Generics and annotations.',
+        'Checked exceptions and try-with-resources.'
+      ],
+      answer: 1,
+      why: 'An interface describes what can be done without saying how, and polymorphism lets old code call a new implementation it has never heard of. That combination is exactly what allows behaviour to be added without editing the caller.',
+      review: { label: 'OCP → Core Concept', href: '#core' }
+    },
+    {
+      level: 'Concept',
+      q: 'What is the main risk that OCP is designed to avoid?',
+      options: [
+        'Running out of memory when many classes are loaded.',
+        'Writing too few classes in a project.',
+        'Breaking behaviour that already worked, because you had to edit its code.',
+        'Having interfaces with more than one method.'
+      ],
+      answer: 2,
+      why: 'Every edit to working code is a chance to break it. If new behaviour lands in a brand-new file, the old behaviour has no path to regress and its tests stay meaningful.',
+      review: { label: 'OCP → Why Does It Exist?', href: '#why' }
+    },
+    {
+      level: 'Concept',
+      q: 'Which code smell most directly points to an OCP violation?',
+      options: [
+        'A method with more than three parameters.',
+        'A switch or if-else chain on a type that grows a branch with every new feature.',
+        'A class with private fields.',
+        'A method that returns null.'
+      ],
+      answer: 1,
+      why: 'A type switch that grows per feature means every new case forces an edit to existing code — the exact thing OCP wants to avoid. The other items are separate concerns and can be perfectly fine.',
+      review: { label: 'OCP → In Very Simple Words', href: '#simple-words' }
+    },
+    {
+      level: 'Code',
+      q: 'What is the OCP problem with this class?',
+      code: '<span class="k">public class</span> <span class="t">PaymentService</span> {\n    <span class="k">public void</span> pay(<span class="t">String</span> type, <span class="k">double</span> amount) {\n        <span class="k">if</span> (<span class="s">"CARD"</span>.equals(type))        { chargeCard(amount); }\n        <span class="k">else if</span> (<span class="s">"UPI"</span>.equals(type))   { chargeUpi(amount); }\n        <span class="k">else if</span> (<span class="s">"WALLET"</span>.equals(type)){ debitWallet(amount); }\n    }\n    <span class="k">public double</span> feeFor(<span class="t">String</span> type, <span class="k">double</span> amount) {\n        <span class="k">if</span> (<span class="s">"CARD"</span>.equals(type))   <span class="k">return</span> amount * <span class="t">0.02</span>;\n        <span class="k">if</span> (<span class="s">"UPI"</span>.equals(type))    <span class="k">return</span> <span class="t">0</span>;\n        <span class="k">if</span> (<span class="s">"WALLET"</span>.equals(type)) <span class="k">return</span> amount * <span class="t">0.01</span>;\n        <span class="k">return</span> <span class="t">0</span>;\n    }\n}',
+      options: [
+        'The methods are public instead of private.',
+        'Adding a new payment type forces edits in two existing methods, and forgetting one compiles fine.',
+        'The class uses String instead of an enum, which is the only real problem.',
+        'The class has too many lines.'
+      ],
+      answer: 1,
+      why: 'The behaviour for one payment type is scattered across several switches. Add CRYPTO and forget feeFor, and the code still compiles — the payment succeeds while the fee is silently zero. Switching to an enum would make it tidier but would not remove the need to edit both methods.',
+      review: { label: 'OCP → Bad Design', href: '#bad-design' }
+    },
+    {
+      level: 'Code',
+      q: 'After refactoring to an interface PaymentMethod with pay() and feeFor(), what does the compiler now guarantee that it did not before?',
+      options: [
+        'That payments will never fail at runtime.',
+        'That every new payment type implements both pay() and feeFor().',
+        'That the fee calculation is mathematically correct.',
+        'That only one payment type can exist at a time.'
+      ],
+      answer: 1,
+      why: 'A class cannot implement an interface without providing every method, so a forgotten fee rule becomes a compile error instead of a silent runtime bug. Correctness of the arithmetic and runtime failures are still your responsibility.',
+      review: { label: 'OCP → Improved Design', href: '#improved-design' }
+    },
+    {
+      level: 'Concept',
+      q: 'What does it mean that a design is "closed against a specific axis of change"?',
+      options: [
+        'The design resists every possible future change.',
+        'The design is protected against one particular kind of change, and remains open to others.',
+        'The design cannot be changed after release.',
+        'The design has exactly one interface.'
+      ],
+      answer: 1,
+      why: 'You choose what to protect against. A design closed against "new payment types" is still fully exposed to "every payment now needs a currency", which would edit the interface and all implementations. No design can be closed against everything.',
+      review: { label: 'OCP → Core Concept', href: '#core' }
+    },
+    {
+      level: 'Scenario',
+      q: 'A reporting system currently exports to CSV. The business now wants PDF export, and hints that Excel will follow. Which approach follows OCP best?',
+      options: [
+        'Add an if-else in the export method for each format.',
+        'Add a boolean parameter exportAsPdf to the existing method.',
+        'Define an Exporter interface and add one implementation class per format.',
+        'Copy the report class and change the export part in the copy.'
+      ],
+      answer: 2,
+      why: 'The format is clearly the axis of change — you already know a third one is coming. An Exporter interface lets PdfExporter and later ExcelExporter arrive as new files while the report-building code stays closed. If-else and boolean flags keep forcing edits, and copying duplicates the report logic.',
+      review: { label: 'OCP → Improved Design', href: '#improved-design' }
+    },
+    {
+      level: 'Concept',
+      q: 'Does every if-else statement violate OCP?',
+      options: [
+        'Yes, all conditionals should be replaced by polymorphism.',
+        'No — only conditionals that must grow a new branch each time a new type of thing is supported.',
+        'Yes, unless the condition is inside a private method.',
+        'No, because OCP only applies to interfaces.'
+      ],
+      answer: 1,
+      why: 'An if that checks a business condition, like "amount greater than 1000 needs approval", is just logic and is fine. The problematic kind is the one that enumerates types and grows with every new type added.',
+      review: { label: 'OCP → Common Misconceptions', href: '#misconceptions' }
+    },
+    {
+      level: 'Practical',
+      q: 'A developer creates an interface for every class in the project "so it is open for extension", although almost all of them will only ever have one implementation. What is this?',
+      options: [
+        'Correct application of OCP.',
+        'Speculative generality — the cost of indirection with no real benefit.',
+        'Required by the Liskov Substitution Principle.',
+        'A performance optimisation.'
+      ],
+      answer: 1,
+      why: 'An abstraction only pays off when something actually varies behind it. Interfaces with a single permanent implementation add a file to open and a hop to follow while reading, and buy nothing.',
+      review: { label: 'OCP → Common Mistakes', href: '#mistakes' }
+    },
+    {
+      level: 'Practical',
+      q: 'Adding a new DiscountPolicy implementation requires one extra line in a Spring configuration class that registers it. Is OCP violated?',
+      options: [
+        'Yes, because a file was edited.',
+        'Yes, because Spring is a framework and frameworks cannot follow OCP.',
+        'No, because the changed line is registration/configuration, not the tested business behaviour.',
+        'No, because Spring classes are exempt from SOLID.'
+      ],
+      answer: 2,
+      why: 'OCP protects working logic from being reopened. Wiring up a new implementation is configuration; it cannot silently change how the existing discount rules behave. With component scanning even that line usually disappears.',
+      review: { label: 'OCP → Core Concept', href: '#core' }
+    },
+    {
+      level: 'Code',
+      q: 'Which of these is the best first step to make this class open for extension?',
+      code: '<span class="k">public class</span> <span class="t">NotificationSender</span> {\n    <span class="k">public void</span> send(<span class="t">String</span> channel, <span class="t">String</span> msg) {\n        <span class="k">if</span> (<span class="s">"EMAIL"</span>.equals(channel)) sendEmail(msg);\n        <span class="k">else if</span> (<span class="s">"SMS"</span>.equals(channel)) sendSms(msg);\n    }\n}',
+      options: [
+        'Make sendEmail and sendSms public so other classes can call them.',
+        'Replace the String channel with an enum and keep the if-else.',
+        'Define a Notifier interface with send(String msg) and create EmailNotifier and SmsNotifier.',
+        'Move the if-else into a static utility method.'
+      ],
+      answer: 2,
+      why: 'Only the interface removes the need to edit this class when a new channel arrives. An enum makes the code tidier and slightly safer but the if-else still grows per channel, and moving the if-else elsewhere just relocates the problem.',
+      review: { label: 'OCP → Improved Design', href: '#improved-design' }
+    },
+    {
+      level: 'Concept',
+      q: 'Which Java library feature is the clearest everyday example of OCP?',
+      options: [
+        'The String class being final.',
+        'Collections.sort() accepting any Comparator you write, without the sort code ever changing.',
+        'The garbage collector freeing unused objects.',
+        'Autoboxing between int and Integer.'
+      ],
+      answer: 1,
+      why: 'The sorting algorithm was written once and never modified for your class. You extend its behaviour by supplying a new Comparator — new code added, old code closed. The other options are unrelated language or runtime features.',
+      review: { label: 'OCP → Real-World Usage', href: '#real-world' }
+    },
+    {
+      level: 'Concept',
+      q: 'Which design pattern is most commonly used to achieve OCP?',
+      options: [
+        'Singleton.',
+        'Strategy.',
+        'Builder.',
+        'Data Access Object.'
+      ],
+      answer: 1,
+      why: 'Strategy puts each interchangeable behaviour in its own class behind a common interface, which is exactly the OCP mechanism. Decorator, Template Method and Observer also serve OCP; Singleton and Builder solve different problems.',
+      review: { label: 'OCP → Real-World Usage', href: '#real-world' }
+    },
+    {
+      level: 'Practical',
+      q: 'When is it reasonable to deliberately NOT apply OCP and just write the if-else?',
+      options: [
+        'When the project uses Spring.',
+        'When there is only one case today and no realistic second one, or the set of cases is genuinely fixed.',
+        'When the team is in a hurry, regardless of the design.',
+        'Never — OCP must always be applied.'
+      ],
+      answer: 1,
+      why: 'Abstraction has a real cost in indirection, and guessing the axis wrong is common. If the set of cases is fixed, such as the four suits in a deck, an if-else is honest and clear. Being in a hurry is not a design argument.',
+      review: { label: 'OCP → Deep Revision', href: '#deep-revision' }
+    },
+    {
+      level: 'Scenario',
+      q: 'You closed the design against new payment types, but for the last year every change request has been about supporting new currencies — each one editing the interface and all implementations. What went wrong?',
+      options: [
+        'OCP does not work in real projects.',
+        'The abstraction was built around an axis that does not actually change; the real axis is currency.',
+        'Too few implementations were created.',
+        'The interface should have been an abstract class.'
+      ],
+      answer: 1,
+      why: 'OCP always protects one chosen axis. Choosing the wrong one means paying for indirection while still editing everything for the changes that really arrive. This is why you abstract axes you have seen vary, not axes you imagine might.',
+      review: { label: 'OCP → Common Mistakes', href: '#mistakes' }
+    },
+    {
+      level: 'Interview',
+      q: 'A colleague says "OCP means we are never allowed to modify an existing class". How would you correct this?',
+      options: [
+        'They are right; modifying any class breaks OCP.',
+        'OCP is about not editing existing code to add new behaviour of an expected kind; bug fixes and changed requirements still edit code.',
+        'They are right, but only for classes with more than 100 lines.',
+        'OCP only applies to abstract classes, so normal classes can be edited.'
+      ],
+      answer: 1,
+      why: 'If a rule is wrong, you fix it in place. If a requirement genuinely changes, the code changes. OCP targets one specific situation: adding another variation of something that was expected to vary.',
+      review: { label: 'OCP → Common Misconceptions', href: '#misconceptions' }
+    },
+    {
+      level: 'Interview',
+      q: 'How do OCP and LSP depend on each other?',
+      options: [
+        'They are unrelated principles.',
+        'OCP relies on substituting implementations behind an abstraction, so it only works if those implementations behave correctly when substituted — which is what LSP requires.',
+        'LSP replaces OCP in modern Java.',
+        'OCP applies to classes and LSP applies to methods, so they never interact.'
+      ],
+      answer: 1,
+      why: 'The closed caller holds an interface reference and trusts every implementation to honour the contract. If one implementation throws where others return a value, the untouched caller breaks anyway — the "closed" guarantee is only as strong as LSP compliance.',
+      review: { label: 'OCP → Deep Revision', href: '#deep-revision' }
+    },
+    {
+      level: 'Practical',
+      q: 'Which change best shows that a refactoring truly achieved OCP?',
+      options: [
+        'The number of classes in the project increased.',
+        'An interface was introduced somewhere in the codebase.',
+        'Adding a hypothetical new case would create one new file and edit no existing behaviour file.',
+        'The original method became shorter.'
+      ],
+      answer: 2,
+      why: 'That thought experiment is the real test. More classes, a new interface or a shorter method can all happen in a refactoring that still forces edits everywhere when the next case arrives.',
+      review: { label: 'OCP → How the Design Changed', href: '#transition' }
+    },
+    {
+      level: 'Interview',
+      q: 'What is the honest trade-off of applying OCP?',
+      options: [
+        'It makes the program run faster but harder to read.',
+        'It costs nothing, so it should always be applied everywhere.',
+        'You trade a single readable conditional for more types and indirection, which only pays off if that axis really varies.',
+        'It reduces the number of files in the project.'
+      ],
+      answer: 2,
+      why: 'One switch in one place is easy to read; five small classes plus a registry is more moving parts. That cost is worth paying when new cases keep arriving, and wasted when they do not. OCP has no effect on runtime speed and increases the file count.',
+      review: { label: 'OCP → Quick Revision', href: '#quick-revision' }
+    }
+  ]
+});
+</script>
+</body>
+</html>

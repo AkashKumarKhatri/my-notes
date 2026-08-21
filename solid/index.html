@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOLID Principles — Overview — my-notes</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <button class="icon-btn" id="menu-toggle" type="button" aria-label="Toggle menu">☰</button>
+  <a class="brand" href="../index.html">my<span>-notes</span></a>
+  <span class="crumb">SOLID &rsaquo; Overview</span>
+  <span class="spacer"></span>
+  <button class="icon-btn" id="theme-toggle" type="button">☾ Dark</button>
+</header>
+
+<div class="layout">
+<nav class="sidebar">
+  <h4>SOLID</h4>
+  <ul>
+    <li><a href="index.html" class="current">Overview &amp; Combined Test</a></li>
+    <li><a href="srp.html">S — Single Responsibility</a></li>
+    <li><a href="ocp.html">O — Open/Closed</a></li>
+    <li><a href="lsp.html">L — Liskov Substitution</a></li>
+    <li><a href="isp.html">I — Interface Segregation</a></li>
+    <li><a href="dip.html">D — Dependency Inversion</a></li>
+  </ul>
+
+  <h4>On this page</h4>
+  <ul class="toc">
+    <li><a href="#what-is-it">1. What Is It?</a></li>
+    <li><a href="#simple-words">2. In Very Simple Words</a></li>
+    <li><a href="#analogy">3. Real-Life Analogy</a></li>
+    <li><a href="#why">4. Why Does It Exist?</a></li>
+    <li><a href="#core">5. Core Concept</a></li>
+    <li><a href="#diagram">6. Transition Diagram</a></li>
+    <li><a href="#walkthrough" class="sub">↳ Visual Walkthrough</a></li>
+    <li><a href="#simple-example">7. Simple Example</a></li>
+    <li><a href="#java-example">8. Java Example</a></li>
+    <li><a href="#bad-design">9. Bad Design</a></li>
+    <li><a href="#improved-design">10. Improved Design</a></li>
+    <li><a href="#transition">11. How the Design Changed</a></li>
+    <li><a href="#real-world">12. Real-World Usage</a></li>
+    <li><a href="#mistakes">13. Common Mistakes</a></li>
+    <li><a href="#misconceptions">14. Common Misconceptions</a></li>
+    <li><a href="#interview-questions">15. Interview Questions</a></li>
+    <li><a href="#interview-answer">16. Interview Answer</a></li>
+    <li><a href="#quick-revision">17. Quick Revision</a></li>
+    <li><a href="#deep-revision">18. Deep Revision</a></li>
+    <li><a href="#related">19. Related Topics</a></li>
+    <li><a href="#test">20. Combined Test</a></li>
+    <li><a href="#review">21. Test Review</a></li>
+  </ul>
+</nav>
+
+<main class="content">
+
+<h1>SOLID Principles — Overview</h1>
+<p class="lede">Five design rules that all aim at the same thing: being able to change one part of a program without breaking another part.</p>
+
+<div class="canonical">
+  <span class="note-title">Canonical meaning — use this definition everywhere</span>
+  <p>SOLID is five object-oriented design principles that together keep code <b>easy to change safely</b>: <b>S</b>ingle Responsibility, <b>O</b>pen/Closed, <b>L</b>iskov Substitution, <b>I</b>nterface Segregation, <b>D</b>ependency Inversion.</p>
+</div>
+
+<div class="cards">
+  <a class="card" href="srp.html">
+    <span class="card-tag">S</span>
+    <h3>Single Responsibility</h3>
+    <p>A class should have one main job — one main reason to change.</p>
+  </a>
+  <a class="card" href="ocp.html">
+    <span class="card-tag">O</span>
+    <h3>Open/Closed</h3>
+    <p>Add new behaviour by adding new code, not by editing tested code.</p>
+  </a>
+  <a class="card" href="lsp.html">
+    <span class="card-tag">L</span>
+    <h3>Liskov Substitution</h3>
+    <p>A subclass must keep every promise its parent made.</p>
+  </a>
+  <a class="card" href="isp.html">
+    <span class="card-tag">I</span>
+    <h3>Interface Segregation</h3>
+    <p>Don’t force a class to implement methods it doesn’t need.</p>
+  </a>
+  <a class="card" href="dip.html">
+    <span class="card-tag">D</span>
+    <h3>Dependency Inversion</h3>
+    <p>Business rules should depend on interfaces, not on databases and frameworks.</p>
+  </a>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="what-is-it"><span class="section-num">1.</span> What Is It?</h2>
+
+<p>SOLID is an acronym for five design principles for object-oriented code. They were collected and named by Robert C. Martin (“Uncle Bob”) in the early 2000s from ideas that were already circulating.</p>
+
+<p>They are not language features, not patterns, and not rules the compiler enforces. They are <b>guidelines for where to draw the lines between classes</b>, so that tomorrow’s change does not become today’s bug.</p>
+
+<div class="term">
+  <p><b>Design principle</b> means a general guideline about how to structure code. It is not a recipe. Two experienced developers can apply the same principle and produce slightly different designs, and both can be right.</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="simple-words"><span class="section-num">2.</span> In Very Simple Words</h2>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Letter</th><th>Name</th><th>In one plain sentence</th></tr>
+  <tr><td><b>S</b></td><td><a href="srp.html">Single Responsibility</a></td><td>One class should do one main job.</td></tr>
+  <tr><td><b>O</b></td><td><a href="ocp.html">Open/Closed</a></td><td>Add features by writing new code, not by editing old working code.</td></tr>
+  <tr><td><b>L</b></td><td><a href="lsp.html">Liskov Substitution</a></td><td>A child class must work anywhere its parent works, without surprises.</td></tr>
+  <tr><td><b>I</b></td><td><a href="isp.html">Interface Segregation</a></td><td>Keep interfaces small so nobody is forced to implement useless methods.</td></tr>
+  <tr><td><b>D</b></td><td><a href="dip.html">Dependency Inversion</a></td><td>Depend on interfaces, and let someone else supply the real implementation.</td></tr>
+</table>
+</div>
+
+<p>All five exist for one reason: <b>so that changing one thing does not break another thing.</b> If you remember nothing else, remember that.</p>
+
+<!-- ===================================================== -->
+<h2 id="analogy"><span class="section-num">3.</span> Real-Life Analogy</h2>
+
+<p>Think of a well-run restaurant.</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>In the restaurant</th><th>The principle</th></tr>
+  <tr><td>Each person has one clear job — the waiter serves, the chef cooks, the cashier bills.</td><td><b>SRP</b></td></tr>
+  <tr><td>Adding a new dish means writing a new recipe, not rebuilding the kitchen.</td><td><b>OCP</b></td></tr>
+  <tr><td>A replacement waiter can do everything the regular waiter did. If they refuse to take orders, the replacement is useless.</td><td><b>LSP</b></td></tr>
+  <tr><td>The dishwasher’s job description doesn’t include “perform surgery”. Nobody signs up for duties they can’t do.</td><td><b>ISP</b></td></tr>
+  <tr><td>The chef needs “an oven”, not “that specific 2014 Bosch oven”. Replace the oven, the recipes still work.</td><td><b>DIP</b></td></tr>
+</table>
+</div>
+
+<p>A badly run restaurant is the opposite: one person doing five jobs, a new dish requiring the whole kitchen to be rearranged, and recipes that only work with one particular oven. It functions — until something changes.</p>
+
+<!-- ===================================================== -->
+<h2 id="why"><span class="section-num">4.</span> Why Does It Exist?</h2>
+
+<p>Most of the money spent on software is spent <i>after</i> the first release. Code is read and modified far more often than it is written. So the real question about a design is not “does it work today” but “how expensive is the next change”.</p>
+
+<p>Badly separated code has a specific, recognisable feel:</p>
+
+<ul>
+  <li>A one-line change requires touching six files.</li>
+  <li>Fixing one bug creates two more somewhere unrelated.</li>
+  <li>Nobody wants to touch <code>OrderManager.java</code>.</li>
+  <li>Adding an obvious feature is quoted at three weeks.</li>
+  <li>The test suite needs a database, a mail server and the right day of the month.</li>
+</ul>
+
+<p>SOLID attacks all five of those symptoms. It does not make code faster, shorter, or cleverer. It makes it <b>safer to change</b>.</p>
+
+<div class="note warn">
+  <span class="note-title">The honest trade-off</span>
+  <p>SOLID costs you more classes, more interfaces and more indirection. Applied everywhere without thought, it produces a codebase where finding the code that actually does something takes ten clicks. Apply it where change actually happens.</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="core"><span class="section-num">5.</span> Core Concept</h2>
+
+<p>Two ideas sit underneath all five principles. Learn these and the rest follows.</p>
+
+<div class="term">
+  <p><b>Coupling</b> means how strongly two parts of a program depend on each other. If two classes are tightly coupled, changing one may force you to change the other. Low coupling is the goal.</p>
+</div>
+
+<div class="term">
+  <p><b>Cohesion</b> means how closely the things inside one class belong together. If all the methods in a class work on the same data for the same purpose, cohesion is high. High cohesion is the goal.</p>
+</div>
+
+<p>Every SOLID principle is a specific tactic for raising cohesion or lowering coupling:</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Principle</th><th>What it targets</th><th>The question it asks</th></tr>
+  <tr><td><b>SRP</b></td><td>Cohesion inside a class</td><td>“How many different groups of people can force me to edit this class?”</td></tr>
+  <tr><td><b>OCP</b></td><td>Coupling to a set of cases</td><td>“Does a new case force me to edit tested code?”</td></tr>
+  <tr><td><b>LSP</b></td><td>Trust in an abstraction</td><td>“Can I pass any subtype in without the caller knowing?”</td></tr>
+  <tr><td><b>ISP</b></td><td>Coupling to unused methods</td><td>“Is anyone forced to implement or depend on things they don’t use?”</td></tr>
+  <tr><td><b>DIP</b></td><td>Coupling to volatile details</td><td>“Do my business rules name a database or a framework?”</td></tr>
+</table>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="diagram"><span class="section-num">6.</span> Transition Diagram</h2>
+
+<figure class="diagram">
+<svg viewBox="0 0 840 400" role="img" aria-label="Diagram showing how the five SOLID principles support each other">
+  <defs>
+    <marker id="arrAll" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" class="d-arrow"/>
+    </marker>
+  </defs>
+
+  <rect x="40" y="70" width="175" height="58" rx="10" class="d-box-acc"/>
+  <text x="127" y="94" class="d-title" text-anchor="middle">S — SRP</text>
+  <text x="127" y="114" class="d-muted" text-anchor="middle">one job per class</text>
+
+  <rect x="335" y="70" width="175" height="58" rx="10" class="d-box-acc"/>
+  <text x="422" y="94" class="d-title" text-anchor="middle">O — OCP</text>
+  <text x="422" y="114" class="d-muted" text-anchor="middle">extend, don’t edit</text>
+
+  <rect x="630" y="70" width="175" height="58" rx="10" class="d-box-acc"/>
+  <text x="717" y="94" class="d-title" text-anchor="middle">D — DIP</text>
+  <text x="717" y="114" class="d-muted" text-anchor="middle">depend on abstractions</text>
+
+  <rect x="40" y="262" width="175" height="58" rx="10" class="d-box-acc"/>
+  <text x="127" y="286" class="d-title" text-anchor="middle">I — ISP</text>
+  <text x="127" y="306" class="d-muted" text-anchor="middle">small contracts</text>
+
+  <rect x="335" y="262" width="175" height="58" rx="10" class="d-box-acc"/>
+  <text x="422" y="286" class="d-title" text-anchor="middle">L — LSP</text>
+  <text x="422" y="306" class="d-muted" text-anchor="middle">subtypes keep promises</text>
+
+  <!-- SRP -> OCP -->
+  <path d="M 217 99 L 331 99" class="d-line" marker-end="url(#arrAll)"/>
+  <text x="274" y="88" class="d-muted" text-anchor="middle">gives one clear</text>
+  <text x="274" y="120" class="d-muted" text-anchor="middle">place to extend</text>
+
+  <!-- DIP -> OCP -->
+  <path d="M 628 99 L 514 99" class="d-line" marker-end="url(#arrAll)"/>
+  <text x="571" y="88" class="d-muted" text-anchor="middle">supplies the</text>
+  <text x="571" y="120" class="d-muted" text-anchor="middle">abstraction</text>
+
+  <!-- SRP -> ISP -->
+  <path d="M 127 130 L 127 258" class="d-line" marker-end="url(#arrAll)"/>
+  <text x="140" y="188" class="d-muted">same idea,</text>
+  <text x="140" y="206" class="d-muted">for interfaces</text>
+
+  <!-- OCP -> LSP -->
+  <path d="M 422 130 L 422 258" class="d-line" marker-end="url(#arrAll)"/>
+  <text x="435" y="188" class="d-muted">safe only if</text>
+  <text x="435" y="206" class="d-muted">subtypes behave</text>
+
+  <!-- ISP -> LSP -->
+  <path d="M 217 291 L 331 291" class="d-line" marker-end="url(#arrAll)"/>
+  <text x="274" y="281" class="d-muted" text-anchor="middle">fat interfaces</text>
+  <text x="274" y="312" class="d-muted" text-anchor="middle">are what break it</text>
+
+  <text x="640" y="270" class="d-title" text-anchor="middle">All five aim at one thing:</text>
+  <text x="640" y="294" class="d-label-good" text-anchor="middle">change one part</text>
+  <text x="640" y="314" class="d-label-good" text-anchor="middle">without breaking another</text>
+</svg>
+<figcaption>The principles are not five separate rules — they hold each other up. SRP creates the seams, DIP supplies the abstraction, OCP is the payoff, and LSP plus ISP are what keep the abstraction trustworthy.</figcaption>
+</figure>
+
+<h3 id="walkthrough">Visual Walkthrough — all five, on one class</h3>
+<p class="scene-hint">One god class, six steps: one principle applied per step, then the same five ideas in the restaurant. This is the best way to see how they build on each other. Use <b>Next</b>, the dots, or the ← → arrow keys.</p>
+
+<div id="scene"></div>
+
+<!-- ===================================================== -->
+<h2 id="simple-example"><span class="section-num">7.</span> Simple Example</h2>
+
+<p>Take one very ordinary requirement: <i>“place an order.”</i> Here is how each principle shows up in that single feature.</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Principle</th><th>What it says about “place an order”</th></tr>
+  <tr><td><b>SRP</b></td><td>Validating the order, saving it, and emailing the customer are three jobs. Don’t put all three in one class.</td></tr>
+  <tr><td><b>OCP</b></td><td>Adding a new payment type should not mean editing the ordering logic.</td></tr>
+  <tr><td><b>LSP</b></td><td>Every payment implementation must actually charge; none may quietly do nothing.</td></tr>
+  <tr><td><b>ISP</b></td><td>The class that only sends confirmation emails shouldn’t depend on an interface that also refunds and cancels.</td></tr>
+  <tr><td><b>DIP</b></td><td>The ordering rules should say “save this order”, not “run this SQL against MySQL”.</td></tr>
+</table>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="java-example"><span class="section-num">8.</span> Java Example</h2>
+
+<p>One class, written the way these things usually start. It breaks four of the five principles at once — which is exactly why it feels familiar.</p>
+
+<pre><code><span class="k">public class</span> <span class="t">OrderManager</span> {
+
+    <span class="k">private final</span> <span class="t">MySqlConnection</span> db = <span class="k">new</span> <span class="t">MySqlConnection</span>();
+
+    <span class="k">public void</span> placeOrder(<span class="t">Order</span> order, <span class="t">String</span> paymentType) {
+
+        <span class="c">// 1. validation</span>
+        <span class="k">if</span> (order.getItems().isEmpty()) <span class="k">throw new</span> <span class="t">IllegalArgumentException</span>();
+
+        <span class="c">// 2. payment — one branch per type, forever</span>
+        <span class="k">if</span> (<span class="s">"CARD"</span>.equals(paymentType))      { chargeCard(order); }
+        <span class="k">else if</span> (<span class="s">"UPI"</span>.equals(paymentType)) { chargeUpi(order); }
+
+        <span class="c">// 3. persistence — raw JDBC, right here</span>
+        db.execute(<span class="s">"INSERT INTO orders ..."</span>);
+
+        <span class="c">// 4. notification — SMTP, right here</span>
+        <span class="k">new</span> <span class="t">SmtpClient</span>().send(order.getEmail(), <span class="s">"Order placed"</span>);
+
+        <span class="c">// 5. reporting</span>
+        writeCsvRow(order);
+    }
+}</code></pre>
+
+<!-- ===================================================== -->
+<h2 id="bad-design"><span class="section-num">9.</span> Bad Design</h2>
+
+<p>Let’s name each violation precisely, because “this code is bad” is not a useful review comment.</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Violation</th><th>Evidence in the code</th><th>What it costs you</th></tr>
+  <tr>
+    <td><a href="srp.html"><b>SRP</b></a></td>
+    <td>Validation, payment, persistence, email and reporting in one method.</td>
+    <td>Five different teams edit this file; every change risks the other four features.</td>
+  </tr>
+  <tr>
+    <td><a href="ocp.html"><b>OCP</b></a></td>
+    <td><code>if/else</code> on <code>paymentType</code>.</td>
+    <td>Every new payment method edits — and forces re-testing of — working code.</td>
+  </tr>
+  <tr>
+    <td><a href="dip.html"><b>DIP</b></a></td>
+    <td><code>new MySqlConnection()</code> and <code>new SmtpClient()</code>.</td>
+    <td>The business rule cannot be unit-tested without a database and a mail server.</td>
+  </tr>
+  <tr>
+    <td><a href="isp.html"><b>ISP</b></a></td>
+    <td>Any interface extracted from this class would be a 5-in-1 fat interface.</td>
+    <td>Implementations would be full of empty or throwing methods.</td>
+  </tr>
+  <tr>
+    <td><a href="lsp.html"><b>LSP</b></a></td>
+    <td>Not visible yet — it appears the moment someone writes <code>class ExpressOrderManager extends OrderManager</code> and overrides half the behaviour.</td>
+    <td>Callers start needing <code>instanceof</code>.</td>
+  </tr>
+</table>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="improved-design"><span class="section-num">10.</span> Improved Design</h2>
+
+<p class="code-label good">Good — each principle applied once</p>
+<pre class="good"><code><span class="c">// DIP + ISP: small interfaces, owned by the domain, in domain language.</span>
+<span class="k">public interface</span> <span class="t">OrderRepository</span>     { <span class="k">void</span> save(<span class="t">Order</span> order); }
+<span class="k">public interface</span> <span class="t">NotificationSender</span> { <span class="k">void</span> orderPlaced(<span class="t">Order</span> order); }
+<span class="k">public interface</span> <span class="t">PaymentMethod</span>      { <span class="t">String</span> type(); <span class="k">void</span> charge(<span class="t">Order</span> order); }
+
+<span class="c">// SRP: one job each.</span>
+<span class="k">public class</span> <span class="t">OrderValidator</span> {
+    <span class="k">public void</span> validate(<span class="t">Order</span> order) {
+        <span class="k">if</span> (order.getItems().isEmpty()) {
+            <span class="k">throw new</span> <span class="t">IllegalArgumentException</span>(<span class="s">"Order has no items"</span>);
+        }
+    }
+}
+
+<span class="c">// OCP + LSP: a new payment type is a new class that fully honours the contract.</span>
+<span class="k">public class</span> <span class="t">CardPayment</span> <span class="k">implements</span> <span class="t">PaymentMethod</span> {
+    <span class="k">public</span> <span class="t">String</span> type()               { <span class="k">return</span> <span class="s">"CARD"</span>; }
+    <span class="k">public void</span> charge(<span class="t">Order</span> order)  { <span class="c">/* really charges */</span> }
+}
+
+<span class="c">// The service only coordinates the steps — that is its single responsibility.</span>
+<span class="k">public class</span> <span class="t">OrderService</span> {
+
+    <span class="k">private final</span> <span class="t">OrderValidator</span>            validator;
+    <span class="k">private final</span> <span class="t">Map</span>&lt;<span class="t">String</span>, <span class="t">PaymentMethod</span>&gt; payments;
+    <span class="k">private final</span> <span class="t">OrderRepository</span>           repository;
+    <span class="k">private final</span> <span class="t">NotificationSender</span>        notifications;
+
+    <span class="k">public</span> <span class="t">OrderService</span>(<span class="t">OrderValidator</span> validator,
+                        <span class="t">List</span>&lt;<span class="t">PaymentMethod</span>&gt; available,
+                        <span class="t">OrderRepository</span> repository,
+                        <span class="t">NotificationSender</span> notifications) {
+        <span class="k">this</span>.validator     = validator;
+        <span class="k">this</span>.payments      = available.stream()
+                                 .collect(<span class="t">Collectors</span>.toMap(<span class="t">PaymentMethod</span>::type, p -&gt; p));
+        <span class="k">this</span>.repository    = repository;
+        <span class="k">this</span>.notifications = notifications;
+    }
+
+    <span class="k">public void</span> placeOrder(<span class="t">Order</span> order, <span class="t">String</span> paymentType) {
+        validator.validate(order);
+        payments.get(paymentType).charge(order);
+        repository.save(order);
+        notifications.orderPlaced(order);
+    }
+}</code></pre>
+
+<div class="note good">
+  <span class="note-title">Read the new placeOrder() again</span>
+  <p>Four lines, and each one says <i>what</i> happens, never <i>how</i>. Reporting moved out entirely — it was never part of placing an order. That method is now something you can hand to a new joiner on day one.</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="transition"><span class="section-num">11.</span> How the Design Changed</h2>
+
+<div class="table-wrap">
+<table>
+  <tr><th></th><th>Before</th><th>After</th></tr>
+  <tr><td>Adding a payment type</td><td>Edit <code>placeOrder</code></td><td>Add one class</td></tr>
+  <tr><td>Switching MySQL → Postgres</td><td>Edit business code</td><td>New repository class, one wiring line</td></tr>
+  <tr><td>Unit-testing the validation rule</td><td>Needs DB + mail server</td><td>Plain object, no infrastructure</td></tr>
+  <tr><td>Reading <code>placeOrder</code></td><td>~40 lines of mixed concerns</td><td>4 lines of intent</td></tr>
+  <tr><td>Teams editing the same file</td><td>5</td><td>1 each</td></tr>
+  <tr><td>Number of files</td><td>1</td><td>~8</td></tr>
+</table>
+</div>
+
+<p>That last row is the price. You are trading “one place to look” for “each change stays small”. On code that changes often, that is a very good trade. On code that never changes, it is not.</p>
+
+<!-- ===================================================== -->
+<h2 id="real-world"><span class="section-num">12.</span> Real-World Usage</h2>
+
+<ul>
+  <li><b>Spring’s layered structure.</b> Controller / Service / Repository is SRP; injecting interfaces is DIP; adding a new implementation without editing the service is OCP.</li>
+  <li><b>The JDK.</b> <code>Comparator</code> (OCP), <code>Runnable</code> (ISP), <code>InputStream</code> implementations (LSP), <code>java.sql.Connection</code> implemented by drivers (DIP).</li>
+  <li><b>Hexagonal / Clean architecture.</b> “Source dependencies point inward, toward the business rules” is DIP applied to whole layers.</li>
+  <li><b>Microservices.</b> One service owning one business capability is SRP one level up.</li>
+  <li><b>Anything with plugins.</b> IDEs, build tools, logging frameworks — a fixed core plus pluggable implementations is OCP + DIP together.</li>
+</ul>
+
+<!-- ===================================================== -->
+<h2 id="mistakes"><span class="section-num">13.</span> Common Mistakes</h2>
+
+<ol>
+  <li><b>Applying all five everywhere, on day one.</b> A prototype with 30 interfaces and 4 users is not well designed; it is over-designed. Let the change requests tell you where the seams belong.</li>
+  <li><b>Treating them as rules instead of guidelines.</b> There is no compiler check and no score. There are trade-offs.</li>
+  <li><b>Interfaces with one permanent implementation.</b> The most common form of SOLID cargo-culting.</li>
+  <li><b>Splitting by size instead of by reason.</b> “This file has 300 lines” is a hint, not a criterion.</li>
+  <li><b>Learning the names, not the smells.</b> In an interview and in a code review, what matters is recognising the problem in real code — a growing switch, a throwing override, a <code>new MySqlRepository()</code> inside a service.</li>
+  <li><b>Forgetting that indirection has a cost.</b> Every abstraction is one more hop for the next person reading the code.</li>
+</ol>
+
+<!-- ===================================================== -->
+<h2 id="misconceptions"><span class="section-num">14.</span> Common Misconceptions</h2>
+
+<div class="table-wrap">
+<table>
+  <tr><th>People often think…</th><th>Actually…</th></tr>
+  <tr><td>“SOLID makes code faster.”</td><td>It has essentially no effect on speed. It targets the cost of change.</td></tr>
+  <tr><td>“SOLID means more interfaces, always.”</td><td>Only two of the five are about interfaces, and both warn against pointless ones.</td></tr>
+  <tr><td>“More classes means better design.”</td><td>More classes means more indirection. It pays off only when the split follows a real reason to change.</td></tr>
+  <tr><td>“SOLID only applies to Java or C#.”</td><td>The ideas apply to any language with modules and contracts, including Python, Go and TypeScript.</td></tr>
+  <tr><td>“The five principles are independent.”</td><td>They support each other. OCP depends on LSP; LSP is usually broken by fat interfaces; DIP supplies the abstraction OCP needs.</td></tr>
+  <tr><td>“Following SOLID guarantees good design.”</td><td>It removes some common failure modes. Naming, boundaries and domain modelling still decide whether the code is any good.</td></tr>
+</table>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="interview-questions"><span class="section-num">15.</span> Interview Questions</h2>
+
+<ol>
+  <li>What does SOLID stand for, and what is the common goal of all five?</li>
+  <li>Which principle do you find most useful day to day, and why?</li>
+  <li>Show me code that violates two principles at once and refactor it.</li>
+  <li>How do OCP and LSP depend on each other?</li>
+  <li>What is the difference between SRP and ISP?</li>
+  <li>What is the difference between DIP, DI and IoC?</li>
+  <li>Can SOLID be over-applied? What does that look like?</li>
+  <li>How would you explain SOLID to a junior developer in two minutes?</li>
+  <li>Which principle is most often violated in the codebases you have worked on?</li>
+  <li>Are these principles still relevant with functional programming and microservices?</li>
+</ol>
+
+<!-- ===================================================== -->
+<h2 id="interview-answer"><span class="section-num">16.</span> Interview Answer</h2>
+
+<div class="note">
+  <span class="note-title">Say this</span>
+  <p>“SOLID is five design principles that all serve one goal: making it safe to change one part of a system without breaking another.</p>
+  <p>SRP says a class should have one main reason to change — I check that by asking which group of people can force me to edit it. OCP says I should add behaviour with new code instead of editing tested code, usually by putting the thing that varies behind an interface. LSP says a subtype must keep the parent’s promises, so I can pass it in without the caller writing <code>instanceof</code>. ISP says interfaces should be small enough that no class is forced to implement methods it can’t honour. DIP says business rules should depend on abstractions owned by the domain, not on a database or a mail library.</p>
+  <p>They are connected rather than independent: SRP creates the seams, DIP supplies the abstraction, OCP is the benefit, and LSP and ISP are what make the abstraction trustworthy.</p>
+  <p>I’d add one caveat: they are guidelines with a real cost in indirection. I apply them where the code actually changes, not uniformly across a codebase.”</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="quick-revision"><span class="section-num">17.</span> Quick Revision</h2>
+
+<div class="note good">
+  <span class="note-title">30 seconds</span>
+  <p><b>S</b> — one class, one job, one reason to change.</p>
+  <p><b>O</b> — add new code instead of editing tested code.</p>
+  <p><b>L</b> — a subclass must keep the parent’s promises.</p>
+  <p><b>I</b> — small interfaces; never force unused methods on anyone.</p>
+  <p><b>D</b> — depend on abstractions owned by your business code, not on databases or frameworks.</p>
+  <p><b>Goal of all five:</b> change one part without breaking another.</p>
+  <p><b>Cost of all five:</b> more files, more indirection. Apply where change happens.</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="deep-revision"><span class="section-num">18.</span> Deep Revision</h2>
+
+<h3>The five, with their sharpest test</h3>
+<div class="table-wrap">
+<table>
+  <tr><th>Principle</th><th>The one question that decides it</th><th>The smell</th></tr>
+  <tr><td><a href="srp.html">SRP</a></td><td>Who asks for this change?</td><td>Names like <code>Manager</code>/<code>Helper</code>; the same file in every merge conflict</td></tr>
+  <tr><td><a href="ocp.html">OCP</a></td><td>Would a new case create a file or edit one?</td><td>A <code>switch</code> on a type that grows per feature</td></tr>
+  <tr><td><a href="lsp.html">LSP</a></td><td>Can I pass any subtype in without the caller knowing?</td><td><code>UnsupportedOperationException</code> in an override; <code>instanceof</code> in callers</td></tr>
+  <tr><td><a href="isp.html">ISP</a></td><td>Is anyone forced to implement what they can’t honour?</td><td>Empty method bodies; adapter classes full of blanks</td></tr>
+  <tr><td><a href="dip.html">DIP</a></td><td>Does my domain package import anything technical?</td><td><code>new MySqlRepository()</code> inside a service</td></tr>
+</table>
+</div>
+
+<h3>The order to apply them in</h3>
+<ol>
+  <li><b>SRP first.</b> Until responsibilities are separated, there is no clean place to put an abstraction.</li>
+  <li><b>DIP next,</b> for the volatile dependencies — database, mail, clock, external APIs. This is what makes the code testable.</li>
+  <li><b>OCP where cases keep arriving.</b> Wait for the second or third variation before abstracting.</li>
+  <li><b>ISP when an interface starts forcing fake methods.</b></li>
+  <li><b>LSP continuously,</b> as a check on every <code>extends</code> and every new implementation.</li>
+</ol>
+
+<h3>How they hold each other up</h3>
+<ul>
+  <li>SRP creates the seams that everything else needs.</li>
+  <li>DIP supplies the abstraction that OCP extends.</li>
+  <li>OCP is the payoff: new behaviour without touching old code.</li>
+  <li>LSP is what makes the OCP promise real — a misbehaving implementation breaks the untouched caller anyway.</li>
+  <li>ISP keeps the abstractions small enough that LSP is easy to honour.</li>
+</ul>
+
+<h3>What SOLID does not cover</h3>
+<p>Naming, module boundaries, domain modelling, concurrency, error handling, performance and data design. SOLID removes some well-known failure modes; it does not make a design good on its own.</p>
+
+<!-- ===================================================== -->
+<h2 id="related"><span class="section-num">19.</span> Related Topics</h2>
+<ul>
+  <li><a href="srp.html">Single Responsibility Principle</a> — one class, one reason to change</li>
+  <li><a href="ocp.html">Open/Closed Principle</a> — extend without editing</li>
+  <li><a href="lsp.html">Liskov Substitution Principle</a> — subclasses keep promises</li>
+  <li><a href="isp.html">Interface Segregation Principle</a> — small, honest contracts</li>
+  <li><a href="dip.html">Dependency Inversion Principle</a> — depend on abstractions</li>
+</ul>
+
+<!-- ===================================================== -->
+<h2 id="test"><span class="section-num">20.</span> Combined Test</h2>
+<p>20 questions covering all five principles. Take this one <i>after</i> the five individual tests — it mixes them deliberately, because in real code the hard part is telling them apart. Your result and full review appear in <a href="#review">section 21</a>.</p>
+
+<div id="quiz" class="quiz"></div>
+
+<!-- ===================================================== -->
+<h2 id="review"><span class="section-num">21.</span> Test Review</h2>
+<p class="quiz-hint" data-quiz-placeholder>Your score and an answer-by-answer review will appear here once you have answered all 20 questions and pressed <b>Show Result</b>.</p>
+<div id="quiz-review"></div>
+
+<div class="pager">
+  <a class="prev" href="../index.html"><span class="dir">Previous</span><span class="ttl">Home</span></a>
+  <a class="next" href="srp.html"><span class="dir">Next</span><span class="ttl">Single Responsibility Principle</span></a>
+</div>
+
+<p class="foot">my-notes · SOLID · Overview</p>
+
+</main>
+</div>
+
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/scene.js"></script>
+<script src="../assets/js/quiz.js"></script>
+<script>
+/* ---- Visual walkthrough: all five principles applied to one god class ---- */
+(function () {
+var n = sceneNode, e = sceneEdge;
+
+initScene({
+  mount: '#scene',
+  width: 820,
+  height: 500,
+  steps: [
+
+  { title: 'Where everything starts', tone: 'bad',
+    caption: 'One class does validation, payment, storage and notification.',
+    bullets: [
+      'This is the shape almost every codebase reaches on its own.',
+      'It works. It is also the class every future ticket will touch.',
+      'Four of the five principles are already broken here.'
+    ],
+    nodes: [
+      n('ctrl', 4, 220, 120, 60, { l: 'Order<br>Controller' }),
+      n('mgr', 180, 30, 300, 420, { t: 'container', s: 'bad', l: 'OrderManager', sub: 'one method, four jobs' }),
+      n('v', 198, 110, 264, 48, { t: 'chip', l: 'validate()' }),
+      n('p', 198, 180, 264, 48, { t: 'chip', l: 'if CARD … else if UPI …' }),
+      n('s', 198, 250, 264, 48, { t: 'chip', l: 'INSERT INTO orders …' }),
+      n('m', 198, 320, 264, 48, { t: 'chip', l: 'new SmtpClient().send()' }),
+      n('db', 536, 120, 250, 56, { t: 'db', l: 'MySQL' }),
+      n('gw', 536, 210, 250, 56, { l: 'card gateway' }),
+      n('smtp', 536, 300, 250, 56, { l: 'SMTP server' })
+    ],
+    edges: [e('ctrl', 'mgr'), e('s', 'db', { s: 'bad' }), e('p', 'gw', { s: 'bad' }), e('m', 'smtp', { s: 'bad' })],
+    code: { file: 'OrderManager.java', tone: 'bad', note: 'four principles broken at once', marks: { bad: [3, 8, 9, 12, 15] }, src:
+`public class OrderManager {
+
+    private final MySqlConnection db = new MySqlConnection();   // DIP
+
+    public void placeOrder(Order o, String paymentType) {
+        validate(o);                                            // SRP
+
+        if ("CARD".equals(paymentType))      chargeCard(o);     // OCP
+        else if ("UPI".equals(paymentType))  chargeUpi(o);
+
+        db.execute("INSERT INTO orders ...");                   // SRP + DIP
+
+        new SmtpClient().send(o.getEmail(), "Order placed");     // SRP + DIP
+    }
+}` } },
+
+  { title: 'S — split by reason to change',
+    caption: 'Each job leaves the box and becomes its own class.',
+    bullets: [
+      'Ask each block: who asks for this to change? Four different answers, four classes.',
+      '<code>OrderService</code> survives, but shrinks to deciding the order of the steps.',
+      'Reporting left entirely — it was never part of placing an order.'
+    ],
+    nodes: [
+      n('ctrl', 4, 220, 120, 60, { l: 'Order<br>Controller' }),
+      n('mgr', 180, 220, 170, 64, { l: 'OrderService', sub: 'orchestrates only' }),
+      n('v', 410, 30, 180, 60, { l: 'OrderValidator' }),
+      n('p', 410, 120, 180, 60, { l: 'PaymentProcessor' }),
+      n('s', 410, 250, 180, 60, { l: 'JdbcOrderRepository' }),
+      n('m', 410, 340, 180, 60, { l: 'SmtpNotifier' })
+    ],
+    edges: [e('ctrl', 'mgr'), e('mgr', 'v'), e('mgr', 'p'), e('mgr', 's'), e('mgr', 'm')],
+    code: { file: 'OrderService.java', note: 'SRP applied', marks: { good: [4, 5, 6, 7] }, src:
+`public class OrderService {
+
+    public void placeOrder(Order order, String paymentType) {
+        validator.validate(order);
+        payments.charge(order, paymentType);
+        repository.save(order);
+        notifier.orderPlaced(order);
+    }
+}
+
+// Four lines. Each says WHAT happens, never HOW.` } },
+
+  { title: 'D — invert the volatile dependencies',
+    caption: 'The domain declares interfaces for the things it should not know about.',
+    bullets: [
+      'Database and mail are volatile — they change, and tests need to fake them.',
+      'The interfaces live <i>in</i> the domain package and speak domain language.',
+      'Infrastructure now depends on the domain. The domain depends on nothing technical.'
+    ],
+    nodes: [
+      n('zone', 170, 16, 430, 410, { t: 'zone', l: 'domain — no technical imports' }),
+      n('ctrl', 4, 220, 120, 60, { l: 'Order<br>Controller' }),
+      n('mgr', 180, 220, 170, 64, { l: 'OrderService' }),
+      n('v', 410, 30, 180, 60, { l: 'OrderValidator' }),
+      n('p', 410, 120, 180, 60, { l: 'PaymentProcessor' }),
+      n('s', 410, 250, 180, 60, { t: 'iface', tag: 'interface', l: 'OrderRepository' }),
+      n('m', 410, 340, 180, 60, { t: 'iface', tag: 'interface', l: 'NotificationSender' }),
+      n('simpl', 640, 250, 170, 60, { s: 'good', l: 'JdbcOrderRepo', sub: 'infrastructure' }),
+      n('mimpl', 640, 340, 170, 60, { s: 'good', l: 'EmailNotifier', sub: 'infrastructure' })
+    ],
+    edges: [e('ctrl', 'mgr'), e('mgr', 'v'), e('mgr', 'p'), e('mgr', 's'), e('mgr', 'm'),
+            e('simpl', 's', { k: 'impl' }), e('mimpl', 'm', { k: 'impl' })],
+    code: { file: 'com/shop/domain/…', note: 'DIP applied', src:
+`package com.shop.domain;   // <- next to the business rules
+
+public interface OrderRepository     { void save(Order order); }
+public interface NotificationSender  { void orderPlaced(Order order); }
+
+// The test can now do this, with no database and no mail server:
+new OrderService(new InMemoryOrderRepository(),
+                 new RecordingNotificationSender());` } },
+
+  { title: 'O — make the payment types pluggable',
+    caption: 'The one thing that keeps varying goes behind an interface too.',
+    bullets: [
+      'The axis of change here is the payment type — new ones keep arriving.',
+      'Each old <code>else if</code> branch becomes its own class.',
+      'DIP created the seam; OCP is the benefit you collect from it.'
+    ],
+    nodes: [
+      n('zone', 170, 16, 430, 410, { t: 'zone', l: 'domain — no technical imports' }),
+      n('ctrl', 4, 220, 120, 60, { l: 'Order<br>Controller' }),
+      n('mgr', 180, 220, 170, 64, { l: 'OrderService' }),
+      n('v', 410, 30, 180, 60, { l: 'OrderValidator' }),
+      n('p', 410, 120, 180, 60, { t: 'iface', tag: 'interface', l: 'PaymentMethod' }),
+      n('pc', 640, 60, 170, 52, { s: 'good', l: 'CardPayment' }),
+      n('pu', 640, 122, 170, 52, { s: 'good', l: 'UpiPayment' }),
+      n('s', 410, 250, 180, 60, { t: 'iface', tag: 'interface', l: 'OrderRepository' }),
+      n('m', 410, 340, 180, 60, { t: 'iface', tag: 'interface', l: 'NotificationSender' }),
+      n('simpl', 640, 250, 170, 60, { s: 'good', l: 'JdbcOrderRepo' }),
+      n('mimpl', 640, 340, 170, 60, { s: 'good', l: 'EmailNotifier' })
+    ],
+    edges: [e('ctrl', 'mgr'), e('mgr', 'v'), e('mgr', 'p'), e('mgr', 's'), e('mgr', 'm'),
+            e('pc', 'p', { k: 'impl' }), e('pu', 'p', { k: 'impl' }),
+            e('simpl', 's', { k: 'impl' }), e('mimpl', 'm', { k: 'impl' })],
+    code: { file: 'PaymentMethod.java', note: 'OCP applied', marks: { good: [1, 2, 3, 4] }, src:
+`public interface PaymentMethod {
+    String type();
+    void   charge(Order order);
+}
+
+// The switch is gone. OrderService just looks the method up:
+payments.get(paymentType).charge(order);` } },
+
+  { title: 'I + L — and it stays trustworthy', tone: 'good',
+    caption: 'Small contracts that every implementation can fully honour.',
+    bullets: [
+      '<b>ISP:</b> each interface asks for one capability, so nothing is ever forced on an implementer.',
+      '<b>LSP:</b> because nothing is forced, no implementation has to throw or fake a method.',
+      'That is why a brand-new <code>CryptoPayment</code> can be dropped in and simply work.'
+    ],
+    nodes: [
+      n('zone', 170, 16, 430, 410, { t: 'zone', l: 'domain — no technical imports' }),
+      n('ctrl', 4, 220, 120, 60, { s: 'good', l: 'Order<br>Controller' }),
+      n('mgr', 180, 220, 170, 64, { s: 'good', l: 'OrderService', sub: 'closed for modification' }),
+      n('v', 410, 30, 180, 60, { s: 'good', l: 'OrderValidator' }),
+      n('p', 410, 120, 180, 60, { t: 'iface', tag: 'interface', l: 'PaymentMethod' }),
+      n('pc', 640, 40, 170, 48, { s: 'good', l: 'CardPayment' }),
+      n('pu', 640, 96, 170, 48, { s: 'good', l: 'UpiPayment' }),
+      n('pcr', 640, 152, 170, 48, { s: 'new', l: 'CryptoPayment', sub: 'added today' }),
+      n('s', 410, 250, 180, 60, { t: 'iface', tag: 'interface', l: 'OrderRepository' }),
+      n('m', 410, 340, 180, 60, { t: 'iface', tag: 'interface', l: 'NotificationSender' }),
+      n('simpl', 640, 250, 170, 60, { s: 'good', l: 'JdbcOrderRepo' }),
+      n('mimpl', 640, 340, 170, 60, { s: 'good', l: 'EmailNotifier' }),
+      n('note', 110, 438, 560, 52, { t: 'note', s: 'good', l: 'one change → one file · every class unit-testable · nothing lies about what it can do' })
+    ],
+    edges: [e('ctrl', 'mgr', { s: 'good' }), e('mgr', 'v', { s: 'good' }), e('mgr', 'p', { s: 'good' }),
+            e('mgr', 's', { s: 'good' }), e('mgr', 'm', { s: 'good' }),
+            e('pc', 'p', { k: 'impl' }), e('pu', 'p', { k: 'impl' }), e('pcr', 'p', { k: 'impl' }),
+            e('simpl', 's', { k: 'impl' }), e('mimpl', 'm', { k: 'impl' })],
+    code: { file: 'the score', tone: 'good', note: 'all five, one class', src:
+`// S  OrderService orchestrates; each job has its own class.
+// O  A new payment type is a new file, nothing is edited.
+// L  No implementation throws or fakes a method it promised.
+// I  Each interface asks for one capability, not four.
+// D  The domain owns the interfaces; infrastructure implements them.
+
+// Cost: 1 file became ~8. Worth it exactly where change keeps arriving.` } }
+
+,
+
+  { title: 'Real-world shape', tone: 'good',
+    caption: 'All five, in the restaurant from section 3.',
+    bullets: [
+      'One person running the whole restaurant is the god class you started with.',
+      'Split the roles and the restaurant works — that is SRP, and the rest follow from it.',
+      'The panel below maps all five principles onto the same restaurant.'
+    ],
+    nodes: [
+      n('bad', 50, 175, 320, 160, { t: 'real', s: 'break', em: '😵‍💫', l: 'One person runs the whole restaurant',
+        sub: 'cooks, serves, bills, and fixes the oven<br>anything that changes reaches him' }),
+      n('chef', 500, 60, 270, 100, { t: 'real', s: 'good', em: '🧑‍🍳', l: 'Chef',
+        sub: 'cooks — and a new dish is<br>a new recipe, not a new kitchen' }),
+      n('waiter', 500, 195, 270, 100, { t: 'real', s: 'good', em: '🍽️', l: 'Waiter',
+        sub: 'serves — and a stand-in waiter<br>really does serve' }),
+      n('cashier', 500, 330, 270, 100, { t: 'real', s: 'good', em: '🧾', l: 'Cashier',
+        sub: 'bills — and is never asked<br>to fix the oven' })
+    ],
+    edges: [e('bad', 'chef', { s: 'good' }), e('bad', 'waiter', { s: 'good' }), e('bad', 'cashier', { s: 'good' })],
+    code: { file: 'the same idea, in two vocabularies', tone: 'good', note: 'restaurant → code', src:
+`//  S  one job each                  ->  one class, one reason to change
+//  O  new dish = new recipe         ->  new behaviour = new class
+//  L  the stand-in really serves    ->  a subtype keeps the parent's promise
+//  I  no unwanted duties            ->  no forced methods in an interface
+//  D  "an oven", not that oven      ->  depend on an abstraction you own
+//
+//  Same five ideas. One vocabulary you already know,
+//  one you use at work.` } }
+
+  ]
+});
+})();
+</script>
+
+<script>
+initQuiz({
+  mount: '#quiz',
+  reviewMount: '#quiz-review',
+  questions: [
+    {
+      level: 'Basic',
+      q: 'What is the shared goal of all five SOLID principles?',
+      options: [
+        'Making programs run faster and use less memory.',
+        'Making it safe to change one part of a system without breaking another part.',
+        'Reducing the total number of lines of code.',
+        'Making sure every class implements an interface.'
+      ],
+      answer: 1,
+      why: 'SOLID targets the cost of change, not runtime performance. It usually increases the number of files, and only two of the five principles are about interfaces at all.',
+      review: { label: 'Overview → In Very Simple Words', href: '#simple-words' }
+    },
+    {
+      level: 'Basic',
+      q: 'Match the letter to the idea: "a subclass must keep the promises its parent made".',
+      options: [
+        'S — Single Responsibility',
+        'O — Open/Closed',
+        'L — Liskov Substitution',
+        'D — Dependency Inversion'
+      ],
+      answer: 2,
+      why: 'That is the Liskov Substitution Principle: any subtype must be usable where the parent is expected, without the caller needing to know which one it got.',
+      review: { label: 'LSP → What Is It?', href: 'lsp.html#what-is-it' }
+    },
+    {
+      level: 'Concept',
+      q: 'Which two ideas sit underneath all five principles?',
+      options: [
+        'Inheritance and polymorphism.',
+        'High cohesion and low coupling.',
+        'Encapsulation and abstraction.',
+        'Immutability and thread safety.'
+      ],
+      answer: 1,
+      why: 'Cohesion is how closely the things inside one class belong together; coupling is how strongly two parts depend on each other. Every SOLID principle is a tactic for raising the first or lowering the second.',
+      review: { label: 'Overview → Core Concept', href: '#core' }
+    },
+    {
+      level: 'Code',
+      q: 'Which principle does this code violate most directly?',
+      code: '<span class="k">public class</span> <span class="t">ReportService</span> {\n    <span class="k">private final</span> <span class="t">MySqlConnection</span> db = <span class="k">new</span> <span class="t">MySqlConnection</span>();\n\n    <span class="k">public</span> <span class="t">Report</span> build(<span class="k">long</span> id) {\n        <span class="c">// business rules using db directly</span>\n    }\n}',
+      options: [
+        'Dependency Inversion — the business rule names and creates a concrete database class.',
+        'Liskov Substitution — the class has no subclasses.',
+        'Interface Segregation — the class has too few methods.',
+        'Open/Closed — the class is not final.'
+      ],
+      answer: 0,
+      why: 'Creating a concrete MySqlConnection inside the service welds the business rule to one database and makes the class impossible to unit-test without it. The fix is an interface owned by the domain, supplied from outside.',
+      review: { label: 'DIP → Bad Design', href: 'dip.html#bad-design' }
+    },
+    {
+      level: 'Code',
+      q: 'Which principle does this violate most directly?',
+      code: '<span class="k">public double</span> feeFor(<span class="t">String</span> type, <span class="k">double</span> amount) {\n    <span class="k">if</span> (<span class="s">"CARD"</span>.equals(type))   <span class="k">return</span> amount * <span class="t">0.02</span>;\n    <span class="k">if</span> (<span class="s">"UPI"</span>.equals(type))    <span class="k">return</span> <span class="t">0</span>;\n    <span class="k">if</span> (<span class="s">"WALLET"</span>.equals(type)) <span class="k">return</span> amount * <span class="t">0.01</span>;\n    <span class="k">return</span> <span class="t">0</span>;\n}',
+      options: [
+        'Single Responsibility',
+        'Open/Closed — every new payment type forces an edit to this tested method.',
+        'Liskov Substitution',
+        'Interface Segregation'
+      ],
+      answer: 1,
+      why: 'A switch on a type that grows a branch per feature is the classic OCP smell. Replacing it with a PaymentMethod interface means a new type arrives as a new class and this method is never opened again.',
+      review: { label: 'OCP → Bad Design', href: 'ocp.html#bad-design' }
+    },
+    {
+      level: 'Code',
+      q: 'Which principle does this violate most directly?',
+      code: '<span class="k">class</span> <span class="t">SimplePrinter</span> <span class="k">implements</span> <span class="t">Machine</span> {\n    <span class="k">public void</span> print(<span class="t">Document</span> d)  { <span class="c">/* real */</span> }\n    <span class="k">public void</span> scan(<span class="t">Document</span> d)   { <span class="k">throw new</span> <span class="t">UnsupportedOperationException</span>(); }\n    <span class="k">public void</span> fax(<span class="t">Document</span> d)    { <span class="k">throw new</span> <span class="t">UnsupportedOperationException</span>(); }\n}',
+      options: [
+        'Interface Segregation — the class is forced to implement methods it cannot support.',
+        'Single Responsibility — the class does three things.',
+        'Dependency Inversion — the class depends on Document.',
+        'Open/Closed — the class cannot be extended.'
+      ],
+      answer: 0,
+      why: 'Empty or throwing bodies mean the interface is too big for this implementer. Note that it also breaks LSP, because a caller holding a Machine can no longer substitute this class safely — fat interfaces are a common cause of LSP violations.',
+      review: { label: 'ISP → Bad Design', href: 'isp.html#bad-design' }
+    },
+    {
+      level: 'Concept',
+      q: 'What is the difference between SRP and ISP?',
+      options: [
+        'They are the same principle with different names.',
+        'SRP asks how many reasons a class has to change; ISP asks whether an interface forces methods on those who depend on it.',
+        'SRP applies to interfaces and ISP applies to classes.',
+        'SRP is about size and ISP is about speed.'
+      ],
+      answer: 1,
+      why: 'Same instinct — keep things focused — aimed at two different targets. SRP judges the implementation, ISP judges the contract. ISP is often described as SRP applied to interfaces.',
+      review: { label: 'ISP → Core Concept', href: 'isp.html#core' }
+    },
+    {
+      level: 'Concept',
+      q: 'Why does OCP depend on LSP?',
+      options: [
+        'It does not; they are independent.',
+        'Because the closed caller holds an abstraction and trusts every implementation, so one misbehaving implementation breaks the untouched caller anyway.',
+        'Because LSP requires all classes to be open for extension.',
+        'Because both principles require abstract classes.'
+      ],
+      answer: 1,
+      why: 'The whole point of "closed for modification" is that the caller never changes. That guarantee only holds if every implementation honours the contract — which is precisely what LSP demands.',
+      review: { label: 'Overview → Deep Revision', href: '#deep-revision' }
+    },
+    {
+      level: 'Concept',
+      q: 'What is the difference between DIP and Dependency Injection?',
+      options: [
+        'They are two names for the same thing.',
+        'DIP is a design principle about depending on abstractions; DI is the technique of supplying dependencies from outside.',
+        'DI is a principle and DIP is a Spring annotation.',
+        'DIP applies only to interfaces and DI only to constructors.'
+      ],
+      answer: 1,
+      why: 'You can do DI while violating DIP — inject a concrete MySqlOrderRepository and the coupling simply moves to the constructor signature. DI is the usual mechanism for DIP, not the principle itself.',
+      review: { label: 'DIP → Core Concept', href: 'dip.html#core' }
+    },
+    {
+      level: 'Practical',
+      q: 'A class is edited by the accounting team for tax rules and by the reporting team for export layouts. Which principle is being violated?',
+      options: [
+        'Single Responsibility — two different groups can force changes to one class.',
+        'Liskov Substitution',
+        'Open/Closed',
+        'Interface Segregation'
+      ],
+      answer: 0,
+      why: 'Responsibilities line up with actors. Two groups driving changes to one file means two reasons to change, and the fix is to give each team its own class.',
+      review: { label: 'SRP → Core Concept', href: 'srp.html#core' }
+    },
+    {
+      level: 'Practical',
+      q: 'Which smell points to a Liskov Substitution violation?',
+      options: [
+        'A class with more than ten methods.',
+        'instanceof checks in code that holds an abstract type, added to protect against one particular subclass.',
+        'A constructor with four parameters.',
+        'An interface with only one implementation.'
+      ],
+      answer: 1,
+      why: 'If substitution were safe, callers would never need to know which subtype they hold. Those checks also break OCP, since a new subclass means editing every caller that has one.',
+      review: { label: 'LSP → Why Does It Exist?', href: 'lsp.html#why' }
+    },
+    {
+      level: 'Scenario',
+      q: 'A reporting system exports CSV today, needs PDF now, and will likely need Excel later. Which principle guides the design, and how?',
+      options: [
+        'LSP — make PdfExporter extend CsvExporter.',
+        'SRP — put all three formats in one well-named class.',
+        'OCP — define an Exporter interface with one implementation per format, so new formats add files instead of editing code.',
+        'DIP — inject the CSV writer into the report builder.'
+      ],
+      answer: 2,
+      why: 'The format is the axis of change, and you already know a third case is coming. An interface lets each format arrive as a new class while the report-building code stays closed.',
+      review: { label: 'OCP → Improved Design', href: 'ocp.html#improved-design' }
+    },
+    {
+      level: 'Scenario',
+      q: 'A team creates an interface for every single class in the project, most with exactly one permanent implementation. What is happening?',
+      options: [
+        'Correct application of SOLID.',
+        'Cargo-culting — indirection is being paid for without any variation behind it.',
+        'Correct application of ISP specifically.',
+        'A necessary step for unit testing to work.'
+      ],
+      answer: 1,
+      why: 'An abstraction earns its keep when something varies behind it or must be faked in a test. One permanent implementation gives you an extra file to open while reading and no flexibility at all.',
+      review: { label: 'Overview → Common Mistakes', href: '#mistakes' }
+    },
+    {
+      level: 'Code',
+      q: 'This one class breaks several principles. Which combination is present?',
+      code: '<span class="k">public class</span> <span class="t">OrderManager</span> {\n    <span class="k">private final</span> <span class="t">MySqlConnection</span> db = <span class="k">new</span> <span class="t">MySqlConnection</span>();\n\n    <span class="k">public void</span> placeOrder(<span class="t">Order</span> o, <span class="t">String</span> paymentType) {\n        validate(o);\n        <span class="k">if</span> (<span class="s">"CARD"</span>.equals(paymentType)) chargeCard(o);\n        <span class="k">else if</span> (<span class="s">"UPI"</span>.equals(paymentType)) chargeUpi(o);\n        db.execute(<span class="s">"INSERT INTO orders ..."</span>);\n        <span class="k">new</span> <span class="t">SmtpClient</span>().send(o.getEmail(), <span class="s">"Order placed"</span>);\n    }\n}',
+      options: [
+        'Only SRP.',
+        'SRP (many jobs in one method), OCP (switch on payment type) and DIP (concrete database and mail client created inside).',
+        'Only LSP and ISP.',
+        'None — the code is acceptable because it works.'
+      ],
+      answer: 1,
+      why: 'Validation, payment, persistence and notification in one method is the SRP break; the payment switch is the OCP break; new MySqlConnection() and new SmtpClient() are the DIP break. Working code and well-designed code are different questions.',
+      review: { label: 'Overview → Bad Design', href: '#bad-design' }
+    },
+    {
+      level: 'Practical',
+      q: 'In which order is it usually most practical to apply the principles to messy existing code?',
+      options: [
+        'LSP first, then ISP, then everything else.',
+        'SRP first to create seams, then DIP for volatile dependencies, then OCP where cases keep arriving.',
+        'OCP first, since extension matters most.',
+        'All five simultaneously in one large refactor.'
+      ],
+      answer: 1,
+      why: 'Until responsibilities are separated there is nowhere clean to put an abstraction, and inverting the volatile dependencies is what makes the code testable so later refactors are safe. Big-bang refactors of everything at once are how refactors get abandoned.',
+      review: { label: 'Overview → Deep Revision', href: '#deep-revision' }
+    },
+    {
+      level: 'Interview',
+      q: 'A colleague says "we should apply all five principles to every class in the prototype". What is the best response?',
+      options: [
+        'Agree — more SOLID is always better.',
+        'Point out that each abstraction costs indirection, so they should be applied where change actually happens, not uniformly.',
+        'Agree, but only for classes over 100 lines.',
+        'Say SOLID does not apply to prototypes at all.'
+      ],
+      answer: 1,
+      why: 'Applying all five everywhere on day one produces a codebase where finding the code that does something takes ten clicks. Prototypes are also where the axes of change are least known, so guesses are usually wrong.',
+      review: { label: 'Overview → Why Does It Exist?', href: '#why' }
+    },
+    {
+      level: 'Concept',
+      q: 'Which statement about the relationship between the five principles is correct?',
+      options: [
+        'They are five independent rules that never interact.',
+        'SRP creates the seams, DIP supplies the abstraction, OCP is the payoff, and LSP plus ISP keep the abstraction trustworthy.',
+        'Following any one of them automatically satisfies the other four.',
+        'They must be applied in alphabetical order.'
+      ],
+      answer: 1,
+      why: 'That chain is the useful mental model. It also explains why a fat interface causes an LSP break, which in turn breaks the OCP guarantee for callers that were never touched.',
+      review: { label: 'Overview → Transition Diagram', href: '#diagram' }
+    },
+    {
+      level: 'Scenario',
+      q: 'A repository interface has find, save and deleteAll. A read-only ReportService depends on the whole interface. Which principle suggests a change, and what change?',
+      options: [
+        'OCP — make the repository final.',
+        'ISP — extract a narrower reader interface so the service depends only on what it uses.',
+        'LSP — make ReportService extend the repository.',
+        'SRP — merge the service into the repository.'
+      ],
+      answer: 1,
+      why: 'ISP is a client-side principle: no caller should depend on methods it does not use. A narrower type also makes it impossible for the report service to delete data by accident, and shrinks its test fake.',
+      review: { label: 'ISP → Real-World Usage', href: 'isp.html#real-world' }
+    },
+    {
+      level: 'Interview',
+      q: 'What is the honest cost of following SOLID?',
+      options: [
+        'Slower programs at runtime.',
+        'More classes, more interfaces and more indirection, which only pays off where code actually changes.',
+        'Nothing — it is free.',
+        'Larger memory usage per object.'
+      ],
+      answer: 1,
+      why: 'Every abstraction is one more hop for the next reader. That price is worth paying where change keeps arriving and wasted on stable code nobody touches. Runtime cost is essentially nil.',
+      review: { label: 'Overview → How the Design Changed', href: '#transition' }
+    },
+    {
+      level: 'Interview',
+      q: 'Which one-sentence summary would you give a junior developer?',
+      options: [
+        '"Always write interfaces before classes."',
+        '"Keep each piece focused, and depend on promises rather than on specific implementations, so one change stays in one place."',
+        '"Never modify existing code under any circumstances."',
+        '"Split every class until it has a single method."'
+      ],
+      answer: 1,
+      why: 'That sentence carries SRP, ISP and DIP together and states the goal. The other three are the exact misreadings this topic warns about: interface-first ceremony, "never edit anything", and splitting by method count.',
+      review: { label: 'Overview → Quick Revision', href: '#quick-revision' }
+    }
+  ]
+});
+</script>
+</body>
+</html>

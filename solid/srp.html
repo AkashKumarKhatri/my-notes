@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Single Responsibility Principle (SRP) — my-notes</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <button class="icon-btn" id="menu-toggle" type="button" aria-label="Toggle menu">☰</button>
+  <a class="brand" href="../index.html">my<span>-notes</span></a>
+  <span class="crumb">SOLID &rsaquo; Single Responsibility Principle</span>
+  <span class="spacer"></span>
+  <button class="icon-btn" id="theme-toggle" type="button">☾ Dark</button>
+</header>
+
+<div class="layout">
+<nav class="sidebar">
+  <h4>SOLID</h4>
+  <ul>
+    <li><a href="index.html">Overview &amp; Combined Test</a></li>
+    <li><a href="srp.html" class="current">S — Single Responsibility</a></li>
+    <li><a href="ocp.html">O — Open/Closed</a></li>
+    <li><a href="lsp.html">L — Liskov Substitution</a></li>
+    <li><a href="isp.html">I — Interface Segregation</a></li>
+    <li><a href="dip.html">D — Dependency Inversion</a></li>
+  </ul>
+
+  <h4>On this page</h4>
+  <ul class="toc">
+    <li><a href="#what-is-it">1. What Is It?</a></li>
+    <li><a href="#simple-words">2. In Very Simple Words</a></li>
+    <li><a href="#analogy">3. Real-Life Analogy</a></li>
+    <li><a href="#why">4. Why Does It Exist?</a></li>
+    <li><a href="#core">5. Core Concept</a></li>
+    <li><a href="#diagram">6. Transition Diagram</a></li>
+    <li><a href="#walkthrough" class="sub">↳ Visual Walkthrough</a></li>
+    <li><a href="#simple-example">7. Simple Example</a></li>
+    <li><a href="#java-example">8. Java Example</a></li>
+    <li><a href="#bad-design">9. Bad Design</a></li>
+    <li><a href="#improved-design">10. Improved Design</a></li>
+    <li><a href="#transition">11. How the Design Changed</a></li>
+    <li><a href="#real-world">12. Real-World Usage</a></li>
+    <li><a href="#mistakes">13. Common Mistakes</a></li>
+    <li><a href="#misconceptions">14. Common Misconceptions</a></li>
+    <li><a href="#interview-questions">15. Interview Questions</a></li>
+    <li><a href="#interview-answer">16. Interview Answer</a></li>
+    <li><a href="#quick-revision">17. Quick Revision</a></li>
+    <li><a href="#deep-revision">18. Deep Revision</a></li>
+    <li><a href="#related">19. Related Topics</a></li>
+    <li><a href="#test">20. Knowledge Test</a></li>
+    <li><a href="#review">21. Test Review</a></li>
+  </ul>
+</nav>
+
+<main class="content">
+
+<h1>Single Responsibility Principle</h1>
+<p class="lede">The “S” in SOLID. The smallest idea in the list, and the one people get wrong most often.</p>
+
+<div class="canonical">
+  <span class="note-title">Canonical meaning — use this definition everywhere</span>
+  <p>A class should have <b>one main responsibility</b>, which means <b>one main reason to change</b>.</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="what-is-it"><span class="section-num">1.</span> What Is It?</h2>
+
+<p>The Single Responsibility Principle (SRP) says that a class should do one main job. If you can point at a class and say “this class handles X”, without needing the word “and”, you are probably fine.</p>
+
+<p>Two words in that sentence need explaining before we go further.</p>
+
+<div class="term">
+  <p><b>Responsibility</b> means one job that the class is in charge of. Example jobs: “calculate salary”, “save an employee row to the database”, “format an invoice as HTML”.</p>
+</div>
+
+<div class="term">
+  <p><b>Reason to change</b> means a real-world event that would force you to edit this file. Example: “the tax rules changed”, “we moved from MySQL to MongoDB”, “the invoice layout changed”. If three completely different events can force you to open the same file, that file has three reasons to change.</p>
+</div>
+
+<p>So SRP can be said two ways, and they mean the same thing:</p>
+<ul>
+  <li>A class should have one main job.</li>
+  <li>A class should have one main reason to change.</li>
+</ul>
+
+<!-- ===================================================== -->
+<h2 id="simple-words"><span class="section-num">2.</span> In Very Simple Words</h2>
+
+<p>Don’t put unrelated work in the same class.</p>
+
+<p>If a class calculates money, talks to the database, and also sends emails, then three different kinds of requests will keep landing in that one file. Every time you touch it for one reason, you risk breaking the other two things. Split those jobs into separate classes, and each change stays in its own small place.</p>
+
+<div class="note">
+  <span class="note-title">One-line version</span>
+  <p>One class, one job. If you have to say “this class does A <i>and</i> B <i>and</i> C”, that “and” is the warning sign.</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="analogy"><span class="section-num">3.</span> Real-Life Analogy</h2>
+
+<p>Imagine a restaurant waiter. His main job is to take orders and serve customers. He is good at it, and if the menu changes, only he needs to be updated.</p>
+
+<p>Now imagine the same waiter is also expected to cook the food, repair the electrical wiring, run the payroll, and clean the building. Ask yourself what happens:</p>
+
+<ul>
+  <li>If the kitchen menu changes, he must be retrained.</li>
+  <li>If the payroll law changes, he must be retrained.</li>
+  <li>If the wiring standards change, he must be retrained.</li>
+  <li>And while he is busy fixing wiring, nobody is serving customers.</li>
+</ul>
+
+<p>He now has four bosses pulling him in four directions. He is a single point of failure, and he is impossible to replace, because nobody else knows all four jobs.</p>
+
+<p><b>Now connect it to code.</b> A class with four unrelated jobs behaves exactly like that waiter. Four different teams keep asking for changes to the same file. Every change risks breaking something unrelated. Testing it means setting up a database, a mail server, and a payroll config just to check one calculation. The fix is the same as in the restaurant: give each job to someone who only does that job.</p>
+
+<!-- ===================================================== -->
+<h2 id="why"><span class="section-num">4.</span> Why Does It Exist?</h2>
+
+<p>SRP exists to reduce the damage caused by change. Software changes constantly, so the real question is not “is this code correct today” but “how safely can I change it tomorrow”.</p>
+
+<p>When one class holds many unrelated jobs, you get these problems:</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Problem</th><th>What it feels like in real work</th></tr>
+  <tr>
+    <td>Fragile changes</td>
+    <td>You fix a tax calculation and the CSV export breaks, because both lived in the same class and shared a field.</td>
+  </tr>
+  <tr>
+    <td>Hard to test</td>
+    <td>To unit-test a simple calculation you must start a database and a mail server, because the class also saves and emails.</td>
+  </tr>
+  <tr>
+    <td>Merge conflicts</td>
+    <td>Three teams edit the same 900-line file every sprint, so every merge is painful.</td>
+  </tr>
+  <tr>
+    <td>Hard to understand</td>
+    <td>New developers must read 900 lines to find the 20 lines they care about.</td>
+  </tr>
+  <tr>
+    <td>Hard to reuse</td>
+    <td>You want just the calculation in a batch job, but you drag in database and email code with it.</td>
+  </tr>
+</table>
+</div>
+
+<p>SRP does not make code faster and it does not add features. It buys you one thing: <b>changing one feature is less likely to break another feature.</b></p>
+
+<!-- ===================================================== -->
+<h2 id="core"><span class="section-num">5.</span> Core Concept</h2>
+
+<h3>Responsibility is defined by who asks for the change</h3>
+
+<p>The most useful way to spot responsibilities is to ask: <i>who</i> asks for this change? Different groups of people (often called <b>actors</b>) mean different responsibilities.</p>
+
+<div class="term">
+  <p><b>Actor</b> means a person or group whose needs drive a change to the code. The finance team, the operations team, and the database team are three different actors.</p>
+</div>
+
+<p>Example, for a single <code>Employee</code> class:</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Method</th><th>Who asks for changes to it</th><th>Responsibility</th></tr>
+  <tr><td><code>calculatePay()</code></td><td>Finance / CFO</td><td>Salary rules</td></tr>
+  <tr><td><code>reportHours()</code></td><td>Operations / COO</td><td>Reporting format</td></tr>
+  <tr><td><code>save()</code></td><td>Database team / CTO</td><td>Persistence</td></tr>
+</table>
+</div>
+
+<p>Three actors, three reasons to change, one class. That is an SRP violation.</p>
+
+<h3>Two supporting ideas: cohesion and coupling</h3>
+
+<div class="term">
+  <p><b>Cohesion</b> means how closely the things inside one class belong together. High cohesion is good: all the methods work on the same data for the same purpose.</p>
+</div>
+
+<div class="term">
+  <p><b>Coupling</b> means how strongly two parts of a program depend on each other. If two classes are tightly coupled, changing one class may force you to change the other. Low coupling is good.</p>
+</div>
+
+<p>SRP pushes <b>cohesion up</b> (each class contains only related work) and <b>coupling down</b> (unrelated things no longer sit in the same file sharing the same fields). That combination is why SRP is usually the first principle taught.</p>
+
+<div class="note warn">
+  <span class="note-title">Important nuance</span>
+  <p>SRP is about <b>one reason to change</b>, not <b>one method</b> and not <b>one line count</b>. A class with twelve methods is perfectly fine if all twelve methods serve the same responsibility.</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="diagram"><span class="section-num">6.</span> Transition Diagram</h2>
+
+<figure class="diagram">
+<svg viewBox="0 0 840 400" role="img" aria-label="Diagram showing one Employee class with three responsibilities being split into three focused classes">
+  <defs>
+    <marker id="arrSrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" class="d-arrow"/>
+    </marker>
+  </defs>
+
+  <!-- BEFORE -->
+  <text x="170" y="20" class="d-title" text-anchor="middle">BEFORE — 3 reasons to change</text>
+
+  <rect x="20" y="42" width="120" height="34" rx="8" class="d-box"/>
+  <text x="80" y="64" class="d-text" text-anchor="middle">Finance team</text>
+  <rect x="20" y="92" width="120" height="34" rx="8" class="d-box"/>
+  <text x="80" y="114" class="d-text" text-anchor="middle">Operations team</text>
+  <rect x="20" y="142" width="120" height="34" rx="8" class="d-box"/>
+  <text x="80" y="164" class="d-text" text-anchor="middle">Database team</text>
+
+  <path d="M 142 59 L 196 128" class="d-line" marker-end="url(#arrSrp)"/>
+  <path d="M 142 109 L 196 140" class="d-line" marker-end="url(#arrSrp)"/>
+  <path d="M 142 159 L 196 152" class="d-line" marker-end="url(#arrSrp)"/>
+
+  <rect x="200" y="100" width="150" height="126" rx="10" class="d-box-bad"/>
+  <text x="275" y="124" class="d-title" text-anchor="middle">Employee</text>
+  <line x1="200" y1="134" x2="350" y2="134" class="d-line"/>
+  <text x="214" y="154" class="d-mono">calculatePay()</text>
+  <text x="214" y="176" class="d-mono">reportHours()</text>
+  <text x="214" y="198" class="d-mono">save()</text>
+  <text x="275" y="248" class="d-label-bad" text-anchor="middle">one file, three bosses</text>
+  <text x="275" y="266" class="d-muted" text-anchor="middle">every change risks the other two</text>
+
+  <!-- ARROW -->
+  <path d="M 372 163 L 452 163" class="d-line" marker-end="url(#arrSrp)"/>
+  <text x="412" y="152" class="d-text" text-anchor="middle">split by</text>
+  <text x="412" y="192" class="d-text" text-anchor="middle">reason to change</text>
+
+  <!-- AFTER -->
+  <text x="650" y="20" class="d-title" text-anchor="middle">AFTER — 1 reason each</text>
+
+  <rect x="470" y="42" width="120" height="34" rx="8" class="d-box"/>
+  <text x="530" y="64" class="d-text" text-anchor="middle">Finance team</text>
+  <rect x="470" y="132" width="120" height="34" rx="8" class="d-box"/>
+  <text x="530" y="154" class="d-text" text-anchor="middle">Operations team</text>
+  <rect x="470" y="222" width="120" height="34" rx="8" class="d-box"/>
+  <text x="530" y="244" class="d-text" text-anchor="middle">Database team</text>
+
+  <path d="M 592 59 L 646 59" class="d-line" marker-end="url(#arrSrp)"/>
+  <path d="M 592 149 L 646 149" class="d-line" marker-end="url(#arrSrp)"/>
+  <path d="M 592 239 L 646 239" class="d-line" marker-end="url(#arrSrp)"/>
+
+  <rect x="650" y="38" width="170" height="42" rx="8" class="d-box-good"/>
+  <text x="735" y="56" class="d-title" text-anchor="middle">PayCalculator</text>
+  <text x="735" y="72" class="d-mono" text-anchor="middle">calculatePay()</text>
+
+  <rect x="650" y="128" width="170" height="42" rx="8" class="d-box-good"/>
+  <text x="735" y="146" class="d-title" text-anchor="middle">HourReporter</text>
+  <text x="735" y="162" class="d-mono" text-anchor="middle">reportHours()</text>
+
+  <rect x="650" y="218" width="170" height="42" rx="8" class="d-box-good"/>
+  <text x="735" y="236" class="d-title" text-anchor="middle">EmployeeRepository</text>
+  <text x="735" y="252" class="d-mono" text-anchor="middle">save()</text>
+
+  <text x="735" y="288" class="d-label-good" text-anchor="middle">each team owns one file</text>
+
+  <!-- shared data note -->
+  <rect x="620" y="310" width="200" height="46" rx="8" class="d-box-acc"/>
+  <text x="720" y="330" class="d-title" text-anchor="middle">Employee</text>
+  <text x="720" y="347" class="d-muted" text-anchor="middle">plain data, used by all three</text>
+</svg>
+<figcaption>One class pulled by three teams becomes three classes, each pulled by one team. The shared data stays in a plain <code>Employee</code> object that all three use.</figcaption>
+</figure>
+
+<h3 id="walkthrough">Visual Walkthrough — step by step</h3>
+<p class="scene-hint">The same idea on a bigger, more realistic example. The boxes <b>move</b> between steps instead of jumping, so you can watch each responsibility leave the god class. Use <b>Next</b>, the dots, or the ← → arrow keys.</p>
+
+<div id="scene"></div>
+
+<!-- ===================================================== -->
+<h2 id="simple-example"><span class="section-num">7.</span> Simple Example</h2>
+
+<p>Forget code for a second. Think of a form on a website that lets a user register.</p>
+
+<p>Three things happen:</p>
+<ol>
+  <li>Check that the email looks valid and the password is strong enough.</li>
+  <li>Store the user.</li>
+  <li>Send a welcome email.</li>
+</ol>
+
+<p>Those are three jobs, and three different reasons to change:</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Job</th><th>A change that would affect it</th></tr>
+  <tr><td>Validation</td><td>“Passwords must now be 12 characters.”</td></tr>
+  <tr><td>Storage</td><td>“We are moving from MySQL to PostgreSQL.”</td></tr>
+  <tr><td>Email</td><td>“Use SendGrid instead of SMTP.”</td></tr>
+</table>
+</div>
+
+<p>If all three live in one class, a password-rule change and a database migration touch the same file. Keep them separate, and each change stays in a small file that one person can review in two minutes.</p>
+
+<!-- ===================================================== -->
+<h2 id="java-example"><span class="section-num">8.</span> Java Example</h2>
+
+<p>Here is the same registration flow, written the way it usually appears first.</p>
+
+<pre><code><span class="k">public class</span> <span class="t">UserService</span> {
+
+    <span class="k">public void</span> register(<span class="t">String</span> email, <span class="t">String</span> password) {
+
+        <span class="c">// job 1: validation</span>
+        <span class="k">if</span> (!email.contains(<span class="s">"@"</span>)) {
+            <span class="k">throw new</span> <span class="t">IllegalArgumentException</span>(<span class="s">"Invalid email"</span>);
+        }
+        <span class="k">if</span> (password.length() &lt; <span class="t">8</span>) {
+            <span class="k">throw new</span> <span class="t">IllegalArgumentException</span>(<span class="s">"Password too short"</span>);
+        }
+
+        <span class="c">// job 2: saving to the database</span>
+        <span class="k">try</span> (<span class="t">Connection</span> con = <span class="t">DriverManager</span>.getConnection(<span class="s">"jdbc:mysql://localhost/app"</span>)) {
+            <span class="t">PreparedStatement</span> ps =
+                con.prepareStatement(<span class="s">"INSERT INTO users(email, password) VALUES (?, ?)"</span>);
+            ps.setString(<span class="t">1</span>, email);
+            ps.setString(<span class="t">2</span>, password);
+            ps.executeUpdate();
+        } <span class="k">catch</span> (<span class="t">SQLException</span> e) {
+            <span class="k">throw new</span> <span class="t">RuntimeException</span>(e);
+        }
+
+        <span class="c">// job 3: sending the welcome email</span>
+        <span class="t">Properties</span> props = <span class="k">new</span> <span class="t">Properties</span>();
+        props.put(<span class="s">"mail.smtp.host"</span>, <span class="s">"smtp.company.com"</span>);
+        <span class="t">Session</span> session = <span class="t">Session</span>.getInstance(props);
+        <span class="c">// ... build and send the message ...</span>
+    }
+}</code></pre>
+
+<p>It works. It is also the class that every future ticket will touch.</p>
+
+<!-- ===================================================== -->
+<h2 id="bad-design"><span class="section-num">9.</span> Bad Design</h2>
+
+<p>Let’s look at the classic textbook version of the problem, because it shows the “different bosses” idea most clearly.</p>
+
+<p class="code-label bad">Bad — one class, three actors</p>
+<pre class="bad"><code><span class="k">public class</span> <span class="t">Employee</span> {
+
+    <span class="k">private</span> <span class="t">String</span> name;
+    <span class="k">private</span> <span class="k">int</span> hoursWorked;
+    <span class="k">private</span> <span class="k">double</span> hourlyRate;
+
+    <span class="c">// Changed when FINANCE changes salary or tax rules</span>
+    <span class="k">public double</span> calculatePay() {
+        <span class="k">double</span> gross = hoursWorked * hourlyRate;
+        <span class="k">return</span> gross - (gross * <span class="t">0.18</span>);   <span class="c">// tax</span>
+    }
+
+    <span class="c">// Changed when OPERATIONS wants a different report layout</span>
+    <span class="k">public</span> <span class="t">String</span> reportHours() {
+        <span class="k">return</span> name + <span class="s">" worked "</span> + hoursWorked + <span class="s">" hours"</span>;
+    }
+
+    <span class="c">// Changed when the DATABASE TEAM changes storage</span>
+    <span class="k">public void</span> save() {
+        <span class="t">Connection</span> con = <span class="t">DriverManager</span>.getConnection(<span class="s">"jdbc:mysql://..."</span>);
+        <span class="c">// ... write the row ...</span>
+    }
+}</code></pre>
+
+<h3>What actually goes wrong here</h3>
+
+<ul>
+  <li><b>Accidental breakage.</b> Suppose Finance and Operations both use a shared private helper like <code>regularHours()</code>. Finance asks for a tax change, you edit that helper, and the Operations report silently starts printing wrong numbers. Nobody asked for that.</li>
+  <li><b>Untestable calculation.</b> To test <code>calculatePay()</code> you now import a class that also knows about JDBC. Your unit test drags database code onto the classpath.</li>
+  <li><b>Merge conflicts.</b> Three teams, one file, every sprint.</li>
+  <li><b>Unclear ownership.</b> Who reviews a pull request on <code>Employee.java</code>? All three teams, every time.</li>
+</ul>
+
+<!-- ===================================================== -->
+<h2 id="improved-design"><span class="section-num">10.</span> Improved Design</h2>
+
+<p>Split by <b>reason to change</b>. The data stays in one plain object; each job moves to its own class.</p>
+
+<p class="code-label good">Good — data separated from the three jobs</p>
+<pre class="good"><code><span class="c">// Plain data. Changes only when the shape of an employee changes.</span>
+<span class="k">public class</span> <span class="t">Employee</span> {
+    <span class="k">private final</span> <span class="t">String</span> name;
+    <span class="k">private final</span> <span class="k">int</span> hoursWorked;
+    <span class="k">private final</span> <span class="k">double</span> hourlyRate;
+
+    <span class="k">public</span> <span class="t">Employee</span>(<span class="t">String</span> name, <span class="k">int</span> hoursWorked, <span class="k">double</span> hourlyRate) {
+        <span class="k">this</span>.name = name;
+        <span class="k">this</span>.hoursWorked = hoursWorked;
+        <span class="k">this</span>.hourlyRate = hourlyRate;
+    }
+
+    <span class="k">public</span> <span class="t">String</span> getName()       { <span class="k">return</span> name; }
+    <span class="k">public</span> <span class="k">int</span>    getHoursWorked() { <span class="k">return</span> hoursWorked; }
+    <span class="k">public</span> <span class="k">double</span> getHourlyRate()  { <span class="k">return</span> hourlyRate; }
+}
+
+<span class="c">// Responsibility: salary rules. Owner: Finance.</span>
+<span class="k">public class</span> <span class="t">PayCalculator</span> {
+    <span class="k">private static final</span> <span class="k">double</span> TAX_RATE = <span class="t">0.18</span>;
+
+    <span class="k">public double</span> calculatePay(<span class="t">Employee</span> employee) {
+        <span class="k">double</span> gross = employee.getHoursWorked() * employee.getHourlyRate();
+        <span class="k">return</span> gross - (gross * TAX_RATE);
+    }
+}
+
+<span class="c">// Responsibility: reporting format. Owner: Operations.</span>
+<span class="k">public class</span> <span class="t">HourReporter</span> {
+    <span class="k">public</span> <span class="t">String</span> report(<span class="t">Employee</span> employee) {
+        <span class="k">return</span> employee.getName() + <span class="s">" worked "</span> + employee.getHoursWorked() + <span class="s">" hours"</span>;
+    }
+}
+
+<span class="c">// Responsibility: storage. Owner: the database team.</span>
+<span class="k">public class</span> <span class="t">EmployeeRepository</span> {
+    <span class="k">public void</span> save(<span class="t">Employee</span> employee) {
+        <span class="c">// JDBC / JPA code lives only here</span>
+    }
+}</code></pre>
+
+<p>And the registration example from section 8, cleaned up the same way:</p>
+
+<p class="code-label good">Good — the service now only coordinates</p>
+<pre class="good"><code><span class="k">public class</span> <span class="t">UserRegistrationService</span> {
+
+    <span class="k">private final</span> <span class="t">UserValidator</span>  validator;
+    <span class="k">private final</span> <span class="t">UserRepository</span> repository;
+    <span class="k">private final</span> <span class="t">EmailSender</span>    emailSender;
+
+    <span class="k">public</span> <span class="t">UserRegistrationService</span>(<span class="t">UserValidator</span> validator,
+                                   <span class="t">UserRepository</span> repository,
+                                   <span class="t">EmailSender</span> emailSender) {
+        <span class="k">this</span>.validator  = validator;
+        <span class="k">this</span>.repository = repository;
+        <span class="k">this</span>.emailSender = emailSender;
+    }
+
+    <span class="k">public void</span> register(<span class="t">String</span> email, <span class="t">String</span> password) {
+        validator.validate(email, password);
+        repository.save(<span class="k">new</span> <span class="t">User</span>(email, password));
+        emailSender.sendWelcome(email);
+    }
+}</code></pre>
+
+<div class="note good">
+  <span class="note-title">Is the coordinator itself an SRP violation?</span>
+  <p>No. <code>UserRegistrationService</code> has exactly one job: <b>decide the order of the registration steps</b>. It does not know how validation, storage, or email actually work. If the password rule changes, this file does not change. That is the test that matters.</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="transition"><span class="section-num">11.</span> How the Design Changed</h2>
+
+<div class="table-wrap">
+<table>
+  <tr><th></th><th>Before</th><th>After</th></tr>
+  <tr><td>Reasons to change per class</td><td>3</td><td>1</td></tr>
+  <tr><td>Who edits the file</td><td>Three teams edit the same file</td><td>Each team edits its own file</td></tr>
+  <tr><td>Unit test for pay calculation</td><td>Needs a database on the classpath</td><td>Plain object in, number out</td></tr>
+  <tr><td>Risk of accidental breakage</td><td>High — shared private helpers and fields</td><td>Low — nothing is shared by accident</td></tr>
+  <tr><td>Reusing the calculation elsewhere</td><td>Drags storage and reporting along</td><td>Use <code>PayCalculator</code> alone</td></tr>
+  <tr><td>Number of files</td><td>1 big file</td><td>4 small files</td></tr>
+</table>
+</div>
+
+<p>Notice the last row: SRP costs you more files. That is the trade-off. You accept more small pieces in exchange for changes that stay local. It is worth it when the jobs really do change for different reasons; it is not worth it when you split things that always change together.</p>
+
+<!-- ===================================================== -->
+<h2 id="real-world"><span class="section-num">12.</span> Real-World Usage</h2>
+
+<h3>Layered architecture in Spring</h3>
+<p>The standard Spring layout is SRP applied at the class level:</p>
+<div class="table-wrap">
+<table>
+  <tr><th>Class</th><th>Its one responsibility</th><th>Changes when…</th></tr>
+  <tr><td><code>OrderController</code></td><td>Translate HTTP into a method call</td><td>The API shape or URL changes</td></tr>
+  <tr><td><code>OrderService</code></td><td>Business rules for orders</td><td>The business rules change</td></tr>
+  <tr><td><code>OrderRepository</code></td><td>Read/write orders in storage</td><td>The database or query changes</td></tr>
+  <tr><td><code>OrderMapper</code></td><td>Convert entity ↔ DTO</td><td>The wire format changes</td></tr>
+</table>
+</div>
+
+<h3>Other places you have already seen it</h3>
+<ul>
+  <li><b>Jackson.</b> <code>ObjectMapper</code> handles JSON conversion; your domain class does not know JSON exists.</li>
+  <li><b>SLF4J / Logback.</b> Your class calls <code>log.info(...)</code>. Deciding the file name, rotation, and format is the logging framework’s job, not yours.</li>
+  <li><b>Bean Validation (<code>@NotNull</code>, <code>@Size</code>).</b> Validation rules are declared on the object but executed by a separate validator.</li>
+  <li><b>Microservices.</b> The same idea one level up: one service owns one business capability. “Payments service” and “notification service” change for different reasons, so they are deployed separately.</li>
+  <li><b>Unix commands.</b> <code>grep</code> searches, <code>sort</code> sorts, <code>wc</code> counts. Each tool does one job, and pipes combine them.</li>
+</ul>
+
+<!-- ===================================================== -->
+<h2 id="mistakes"><span class="section-num">13.</span> Common Mistakes</h2>
+
+<ol>
+  <li><b>Splitting until every class has one method.</b> This produces fifty tiny classes where the logic is scattered so thin that nobody can follow the flow. SRP asks for one <i>reason to change</i>, not one method.</li>
+  <li><b>Splitting by line count.</b> “This file crossed 300 lines, split it.” Line count is a hint that something might be wrong, never a rule. Split when you can name two different reasons to change.</li>
+  <li><b>Splitting things that always change together.</b> If two pieces of code are always modified in the same commit by the same person, separating them just adds indirection.</li>
+  <li><b>Creating a “Manager” or “Helper” or “Util” class.</b> Those names have no responsibility in them, so unrelated code keeps getting dumped there. If you cannot name the class after its job, you do not know its job yet.</li>
+  <li><b>Moving the mess instead of removing it.</b> Extracting 900 lines into a private method inside the same class does not change how many reasons that class has to change.</li>
+  <li><b>Applying SRP to code that never changes.</b> A stable 200-line file that nobody has touched in two years is not a problem worth fixing.</li>
+</ol>
+
+<!-- ===================================================== -->
+<h2 id="misconceptions"><span class="section-num">14.</span> Common Misconceptions</h2>
+
+<div class="table-wrap">
+<table>
+  <tr><th>People often think…</th><th>Actually…</th></tr>
+  <tr><td>“SRP means a class can have only one method.”</td><td>A class can have many methods, as long as they all serve the same responsibility.</td></tr>
+  <tr><td>“SRP means a method should do one thing.”</td><td>That is a good rule, but it is about methods. SRP is about the <i>class</i> having one reason to change. Related, not the same.</td></tr>
+  <tr><td>“More classes always means better design.”</td><td>More classes means more indirection. It only pays off when the classes genuinely change for different reasons.</td></tr>
+  <tr><td>“SRP is about class size.”</td><td>It is about the number of reasons to change. A short class serving two masters still violates SRP.</td></tr>
+  <tr><td>“A class that calls three other classes violates SRP.”</td><td>No — coordinating a sequence of steps is itself one responsibility.</td></tr>
+  <tr><td>“SRP and separation of concerns are different principles.”</td><td>SRP is separation of concerns applied at the class level.</td></tr>
+</table>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="interview-questions"><span class="section-num">15.</span> Interview Questions</h2>
+
+<ol>
+  <li>What is the Single Responsibility Principle, in one sentence?</li>
+  <li>What does “reason to change” actually mean? Give an example.</li>
+  <li>How do you decide where to draw the line between two responsibilities?</li>
+  <li>Does SRP mean one method per class? Why not?</li>
+  <li>How does SRP relate to cohesion and coupling?</li>
+  <li>Can SRP be over-applied? What does that look like?</li>
+  <li>Show me an SRP violation in code you have written, and how you would fix it.</li>
+  <li>How does SRP make testing easier?</li>
+  <li>Is a Spring <code>@Service</code> class that calls a repository and a mail sender violating SRP?</li>
+  <li>How does SRP apply above the class level — to packages, modules, or microservices?</li>
+</ol>
+
+<!-- ===================================================== -->
+<h2 id="interview-answer"><span class="section-num">16.</span> Interview Answer</h2>
+
+<div class="note">
+  <span class="note-title">Say this</span>
+  <p>“SRP says a class should have one main responsibility — one main reason to change. The practical test I use is: who asks for this change? If the finance team, the reporting team, and the database team can all force me to edit the same class, that class has three reasons to change and should be split.</p>
+  <p>The benefit is that a change for one group stays inside one small file and cannot accidentally break another group’s feature. It also makes unit testing simple, because the business logic no longer drags a database or a mail server with it.</p>
+  <p>The part people get wrong is thinking SRP means one method per class. It doesn’t. A class can have many methods as long as they all serve the same responsibility. And it can be over-applied — splitting code that always changes together just adds indirection without any benefit.”</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="quick-revision"><span class="section-num">17.</span> Quick Revision</h2>
+
+<div class="note good">
+  <span class="note-title">30 seconds</span>
+  <p><b>SRP:</b> one class, one main job, one main reason to change.</p>
+  <p><b>Test:</b> Who asks for this change? Two different groups = two responsibilities.</p>
+  <p><b>Smell:</b> “This class does A <i>and</i> B <i>and</i> C.” Names like <code>Manager</code>, <code>Helper</code>, <code>Util</code>. The same file in every sprint’s merge conflicts.</p>
+  <p><b>Fix:</b> Move each job to its own class; keep the data in a plain object; let one thin class coordinate the steps.</p>
+  <p><b>Gain:</b> Changes stay local. Tests get simple. Ownership is clear.</p>
+  <p><b>Cost:</b> More files. Don’t split what always changes together.</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="deep-revision"><span class="section-num">18.</span> Deep Revision</h2>
+
+<h3>The definition, precisely</h3>
+<p>A class should have one main responsibility, which means one main reason to change. “Reason to change” is best identified by the actor — the group of people whose needs drive the change.</p>
+
+<h3>Why it works</h3>
+<p>Two unrelated pieces of code in the same class share fields, share private helpers, and share the file. Sharing creates coupling that nobody designed on purpose. When you edit for reason A, you sit inside code that also serves reason B, so mistakes leak across. Separating them removes the accidental sharing.</p>
+
+<h3>The practical procedure</h3>
+<ol>
+  <li>List what the class does, in plain sentences.</li>
+  <li>For each sentence, ask who would ask for it to change.</li>
+  <li>Group by the answer. Each group is a responsibility.</li>
+  <li>If there is more than one group, extract each group into its own class, named after its job.</li>
+  <li>Keep the data in a plain object shared by those classes.</li>
+  <li>If a sequence of steps is needed, add one thin coordinator whose only job is ordering the steps.</li>
+</ol>
+
+<h3>When to deliberately not apply it</h3>
+<ul>
+  <li>The code is stable and rarely touched.</li>
+  <li>The two jobs always change together, in the same commit, for the same person.</li>
+  <li>You are early in a prototype and the responsibilities are not clear yet. Splitting the wrong way is worse than not splitting.</li>
+</ul>
+
+<h3>How it connects to the other principles</h3>
+<ul>
+  <li><b>OCP</b> gets easier once each class has one job — there is a clear, small thing to extend.</li>
+  <li><b>ISP</b> is the same idea applied to interfaces: one interface, one purpose.</li>
+  <li><b>DIP</b> is what lets the coordinator depend on <code>EmailSender</code> as an interface rather than on a concrete SMTP class.</li>
+</ul>
+
+<!-- ===================================================== -->
+<h2 id="related"><span class="section-num">19.</span> Related Topics</h2>
+<ul>
+  <li><a href="index.html">SOLID Overview</a> — how all five principles fit together</li>
+  <li><a href="ocp.html">Open/Closed Principle</a> — add features without editing tested code</li>
+  <li><a href="isp.html">Interface Segregation Principle</a> — SRP applied to interfaces</li>
+  <li><a href="dip.html">Dependency Inversion Principle</a> — depend on abstractions, not concrete classes</li>
+</ul>
+
+<!-- ===================================================== -->
+<h2 id="test"><span class="section-num">20.</span> Knowledge Test</h2>
+<p>20 questions. Pick an answer, submit it, and you will see whether it was right along with the explanation. Your result and full review appear in <a href="#review">section 21</a> after you answer everything.</p>
+
+<div id="quiz" class="quiz"></div>
+
+<!-- ===================================================== -->
+<h2 id="review"><span class="section-num">21.</span> Test Review</h2>
+<p class="quiz-hint" data-quiz-placeholder>Your score and an answer-by-answer review will appear here once you have answered all 20 questions and pressed <b>Show Result</b>.</p>
+<div id="quiz-review"></div>
+
+<div class="pager">
+  <a class="prev" href="index.html"><span class="dir">Previous</span><span class="ttl">SOLID Overview</span></a>
+  <a class="next" href="ocp.html"><span class="dir">Next</span><span class="ttl">Open/Closed Principle</span></a>
+</div>
+
+<p class="foot">my-notes · SOLID · Single Responsibility Principle</p>
+
+</main>
+</div>
+
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/scene.js"></script>
+<script src="../assets/js/quiz.js"></script>
+<script>
+/* ---- Visual walkthrough: one god class becomes five focused classes ---- */
+(function () {
+var n = sceneNode, e = sceneEdge;
+
+initScene({
+  mount: '#scene',
+  width: 820,
+  height: 440,
+  steps: [
+
+  { title: 'The bad design', tone: 'bad',
+    caption: 'EmployeeService runs the whole hiring flow by itself.',
+    bullets: [
+      'One box holds five unrelated jobs: storage, salary rules, email, PDF and validation.',
+      'Every arrow leaving the box goes to a different part of the system.',
+      'Fastest smell test in real code: read the import list.'
+    ],
+    nodes: [
+      n('ctrl', 10, 226, 140, 64, { l: 'Employee<br>Controller', sub: 'POST /employees' }),
+      n('svc', 210, 46, 300, 350, { t: 'container', s: 'bad', l: 'EmployeeService', sub: '@Service · 600+ lines' }),
+      n('c1', 230, 106, 260, 44, { t: 'chip', l: 'saveEmployee() — JDBC' }),
+      n('c2', 230, 160, 260, 44, { t: 'chip', l: 'calculateSalary() — HR' }),
+      n('c3', 230, 214, 260, 44, { t: 'chip', l: 'sendWelcomeMail() — SMTP' }),
+      n('c4', 230, 268, 260, 44, { t: 'chip', l: 'generateReport() — PDF' }),
+      n('c5', 230, 322, 260, 44, { t: 'chip', l: 'validate() — rules' }),
+      n('db', 556, 96, 240, 56, { t: 'db', l: 'MySQL' }),
+      n('smtp', 556, 176, 240, 56, { l: 'SMTP server' }),
+      n('pdf', 556, 256, 240, 56, { l: 'PDF / file store' })
+    ],
+    edges: [e('ctrl', 'svc'), e('c1', 'db', { s: 'bad' }), e('c3', 'smtp', { s: 'bad' }), e('c4', 'pdf', { s: 'bad' })],
+    code: { file: 'EmployeeService.java', tone: 'bad', note: 'one method, five jobs', marks: { bad: [6, 9, 12, 15] }, src:
+`@Service
+public class EmployeeService {
+
+    public void hire(Employee e) {
+        // 1 · database
+        Connection c = DriverManager.getConnection(URL, USER, PASS);
+
+        // 2 · HR salary rules
+        BigDecimal pay = e.getBasic().multiply(new BigDecimal("1.35"));
+
+        // 3 · email
+        mailSender.send(buildWelcomeMail(e));
+
+        // 4 · PDF report layout
+        PdfWriter.getInstance(new Document(), new FileOutputStream("joiner.pdf"));
+    }
+}` } },
+
+  { title: 'Why it hurts', tone: 'bad',
+    caption: 'Count the different people who can force this one file open.',
+    bullets: [
+      'Five unrelated events, five reasons to change, one file.',
+      'Five teams queue up on the same class — merge conflicts and regressions follow.',
+      'Fix the bonus formula and you are editing inside code that also sends email.'
+    ],
+    nodes: [
+      n('ctrl', 10, 226, 140, 64, { s: 'dim', l: 'Employee<br>Controller', sub: 'POST /employees' }),
+      n('svc', 210, 46, 300, 350, { t: 'container', s: 'break', l: 'EmployeeService', sub: '5 reasons to change' }),
+      n('c1', 230, 106, 260, 44, { t: 'chip', s: 'break', l: 'saveEmployee()' }),
+      n('c2', 230, 160, 260, 44, { t: 'chip', s: 'break', l: 'calculateSalary()' }),
+      n('c3', 230, 214, 260, 44, { t: 'chip', s: 'break', l: 'sendWelcomeMail()' }),
+      n('c4', 230, 268, 260, 44, { t: 'chip', s: 'break', l: 'generateReport()' }),
+      n('c5', 230, 322, 260, 44, { t: 'chip', s: 'break', l: 'validate()' }),
+      n('r1', 556, 105, 246, 46, { t: 'note', l: 'DBA moves MySQL → Postgres' }),
+      n('r2', 556, 159, 246, 46, { t: 'note', l: 'HR changes the bonus formula' }),
+      n('r3', 556, 213, 246, 46, { t: 'note', l: 'the SMTP vendor is swapped' }),
+      n('r4', 556, 267, 246, 46, { t: 'note', l: 'Finance wants a new column' }),
+      n('r5', 556, 321, 246, 46, { t: 'note', l: 'Compliance adds a rule' })
+    ],
+    edges: [e('c1', 'r1', { s: 'break' }), e('c2', 'r2', { s: 'break' }), e('c3', 'r3', { s: 'break' }),
+            e('c4', 'r4', { s: 'break' }), e('c5', 'r5', { s: 'break' })],
+    code: { file: 'EmployeeService.java — imports only', tone: 'bad', note: 'four libraries, four teams', marks: { bad: [3, 4, 5, 6] }, src:
+`package com.shop.hr;
+
+import java.sql.Connection;              // database team
+import java.math.BigDecimal;             // HR / finance
+import javax.mail.internet.MimeMessage;  // comms team
+import com.itextpdf.text.Document;       // reporting team
+
+// Four unrelated libraries in one class means
+// four unrelated teams with a reason to edit it.
+public class EmployeeService { ... }` } },
+
+  { title: 'Split by reason to change',
+    caption: 'Ask each method one question: who asks for this to change?',
+    bullets: [
+      'Nothing is deleted — the same code moves to a home that matches its reason to change.',
+      'EmployeeService stays, but shrinks to an orchestrator that only decides the order of steps.',
+      'Different answer to “who asks?” → different class.'
+    ],
+    nodes: [
+      n('ctrl', 10, 226, 140, 64, { l: 'Employee<br>Controller' }),
+      n('svc', 210, 226, 200, 64, { l: 'EmployeeService', sub: 'orchestrates only' }),
+      n('c1', 496, 20, 300, 56, { l: 'EmployeeRepository' }),
+      n('c2', 496, 100, 300, 56, { l: 'SalaryCalculator' }),
+      n('c3', 496, 180, 300, 56, { l: 'EmailService' }),
+      n('c4', 496, 260, 300, 56, { l: 'ReportGenerator' }),
+      n('c5', 496, 340, 300, 56, { l: 'EmployeeValidator' })
+    ],
+    edges: [e('ctrl', 'svc'), e('svc', 'c1', { s: 'dim' }), e('svc', 'c2', { s: 'dim' }),
+            e('svc', 'c3', { s: 'dim' }), e('svc', 'c4', { s: 'dim' }), e('svc', 'c5', { s: 'dim' })],
+    code: { file: 'the question you ask each method', note: 'one question, five answers', src:
+`// Ask one question per method:  "Who asks for this to change?"
+//
+//   saveEmployee()      -> the database team
+//   calculateSalary()   -> HR
+//   sendWelcomeMail()   -> the comms team
+//   generateReport()    -> Finance
+//   validate()          -> Compliance
+//
+// Five different answers. Five different classes.` } },
+
+  { title: 'The good design', tone: 'good',
+    caption: 'Five small classes, each with exactly one reason to change.',
+    bullets: [
+      'EmployeeService now reads like the business process, top to bottom.',
+      'A salary change touches SalaryCalculator and nothing else.',
+      'Each collaborator can be unit-tested on its own, in milliseconds.'
+    ],
+    nodes: [
+      n('ctrl', 10, 226, 140, 64, { s: 'good', l: 'Employee<br>Controller' }),
+      n('svc', 210, 226, 200, 64, { s: 'good', l: 'EmployeeService', sub: 'changes when the<br>hiring <i>process</i> changes' }),
+      n('c1', 496, 20, 300, 56, { s: 'good', l: 'EmployeeRepository', sub: 'changes when the schema changes' }),
+      n('c2', 496, 100, 300, 56, { s: 'good', l: 'SalaryCalculator', sub: 'changes when HR policy changes' }),
+      n('c3', 496, 180, 300, 56, { s: 'good', l: 'EmailService', sub: 'changes when comms change' }),
+      n('c4', 496, 260, 300, 56, { s: 'good', l: 'ReportGenerator', sub: 'changes when the format changes' }),
+      n('c5', 496, 340, 300, 56, { s: 'good', l: 'EmployeeValidator', sub: 'changes when the rules change' })
+    ],
+    edges: [e('ctrl', 'svc', { s: 'good' }), e('svc', 'c1', { s: 'good' }), e('svc', 'c2', { s: 'good' }),
+            e('svc', 'c3', { s: 'good' }), e('svc', 'c4', { s: 'good' }), e('svc', 'c5', { s: 'good' })],
+    code: { file: 'EmployeeService.java', tone: 'good', note: 'orchestration only', marks: { good: [10, 11, 12, 13, 14] }, src:
+`@Service
+public class EmployeeService {
+
+    private final EmployeeValidator  validator;
+    private final SalaryCalculator   salary;
+    private final EmployeeRepository repository;
+    private final EmailService       email;
+
+    public void hire(Employee e) {
+        validator.validate(e);
+        e.setPay(salary.calculate(e));
+        repository.save(e);
+        email.sendWelcome(e);
+    }
+}` } },
+
+  { title: 'What you actually gained', tone: 'good',
+    caption: 'A change for HR now lands in one small file — and its test needs nothing else.',
+    bullets: [
+      'The bonus formula changes: only SalaryCalculator is opened.',
+      'Its test creates a plain object and checks a number. No database, no mail server.',
+      'The other four classes are not touched, so their tests stay meaningful.'
+    ],
+    nodes: [
+      n('ctrl', 10, 226, 140, 64, { s: 'dim', l: 'Employee<br>Controller' }),
+      n('svc', 210, 226, 200, 64, { s: 'dim', l: 'EmployeeService' }),
+      n('test', 200, 96, 240, 60, { s: 'new', l: 'SalaryCalculatorTest', sub: 'no DB · no SMTP · milliseconds' }),
+      n('c1', 496, 20, 300, 56, { s: 'dim', l: 'EmployeeRepository' }),
+      n('c2', 496, 100, 300, 56, { s: 'new', l: 'SalaryCalculator', sub: 'the only file this change opens' }),
+      n('c3', 496, 180, 300, 56, { s: 'dim', l: 'EmailService' }),
+      n('c4', 496, 260, 300, 56, { s: 'dim', l: 'ReportGenerator' }),
+      n('c5', 496, 340, 300, 56, { s: 'dim', l: 'EmployeeValidator' })
+    ],
+    edges: [e('ctrl', 'svc', { s: 'dim' }), e('svc', 'c1', { s: 'dim' }), e('svc', 'c2', { s: 'dim' }),
+            e('svc', 'c3', { s: 'dim' }), e('svc', 'c4', { s: 'dim' }), e('svc', 'c5', { s: 'dim' }),
+            e('test', 'c2', { s: 'good', label: 'tests directly' })],
+    code: { file: 'SalaryCalculatorTest.java', tone: 'good', note: 'the whole test', marks: { good: [4, 5, 6] }, src:
+`class SalaryCalculatorTest {
+
+    @Test void appliesThirtyFivePercentUplift() {
+        SalaryCalculator calc = new SalaryCalculator();
+        BigDecimal pay = calc.calculate(employeeWithBasic("1000"));
+        assertEquals(new BigDecimal("1350.00"), pay);
+    }
+}` } }
+
+,
+
+  { title: 'Real-world shape', tone: 'good',
+    caption: 'The same split, in the restaurant from section 3.',
+    bullets: [
+      'One overloaded person has four bosses, and every change in the restaurant lands on him.',
+      'Give each job to someone who only does that job, and a menu change stops affecting billing.',
+      'Chef, waiter and cashier are <code>SalaryCalculator</code>, <code>EmailService</code> and <code>EmployeeRepository</code> — same shape, different words.'
+    ],
+    nodes: [
+      n('bad', 50, 140, 320, 160, { t: 'real', s: 'break', em: '😵‍💫', l: 'One person does everything',
+        sub: 'cooks + serves + bills + cleans<br>anything that changes reaches him' }),
+      n('chef', 500, 30, 270, 100, { t: 'real', s: 'good', em: '👨‍🍳', l: 'Chef',
+        sub: 'cooks — retrained only when<br>the menu changes' }),
+      n('waiter', 500, 156, 270, 100, { t: 'real', s: 'good', em: '🍽️', l: 'Waiter',
+        sub: 'serves — retrained only when<br>the service changes' }),
+      n('cashier', 500, 282, 270, 100, { t: 'real', s: 'good', em: '🧾', l: 'Cashier',
+        sub: 'bills — retrained only when<br>the pricing changes' })
+    ],
+    edges: [e('bad', 'chef', { s: 'good' }), e('bad', 'waiter', { s: 'good' }), e('bad', 'cashier', { s: 'good' })],
+    code: { file: 'the same idea, in two vocabularies', tone: 'good', note: 'restaurant → code', src:
+`//  the overloaded waiter   ->  EmployeeService doing five jobs
+//
+//  Chef      (cooks)       ->  SalaryCalculator
+//  Waiter    (serves)      ->  EmailService
+//  Cashier   (bills)       ->  EmployeeRepository
+//
+//  "Who retrains this person?"  ==  "Who asks for this class to change?"
+//
+//  If two different bosses can retrain the same person,
+//  that person is holding two responsibilities.` } }
+
+  ]
+});
+})();
+</script>
+
+<script>
+initQuiz({
+  mount: '#quiz',
+  reviewMount: '#quiz-review',
+  questions: [
+    {
+      level: 'Basic',
+      q: 'Which statement best describes the Single Responsibility Principle?',
+      options: [
+        'A class must contain only one method.',
+        'A class should have one main responsibility.',
+        'A class should never depend on another class.',
+        'A class must always be abstract.'
+      ],
+      answer: 1,
+      why: 'SRP means the class should have one main responsibility, which is the same as one main reason to change. It does not limit how many methods a class may have, it does not forbid depending on other classes, and it has nothing to do with abstract classes.',
+      review: { label: 'SRP → What Is It?', href: '#what-is-it' }
+    },
+    {
+      level: 'Basic',
+      q: 'In SRP, what does "reason to change" mean?',
+      options: [
+        'A bug that needs to be fixed in the class.',
+        'A refactoring that a developer decides to do.',
+        'A real-world event or request that forces you to edit this class.',
+        'A change in the Java version being used.'
+      ],
+      answer: 2,
+      why: 'A "reason to change" is a real driver such as "tax rules changed" or "we switched databases". Bug fixes and refactorings happen to every class and do not help you separate responsibilities.',
+      review: { label: 'SRP → What Is It?', href: '#what-is-it' }
+    },
+    {
+      level: 'Concept',
+      q: 'What is the main problem SRP tries to reduce?',
+      options: [
+        'Slow program execution.',
+        'A change made for one feature accidentally breaking an unrelated feature.',
+        'Too much memory being used by objects.',
+        'Having too many files in the project.'
+      ],
+      answer: 1,
+      why: 'SRP is about safe change. When unrelated jobs share a class, they share fields and helper methods, so editing one can silently break the other. SRP is not a performance or memory technique, and it actually increases the number of files.',
+      review: { label: 'SRP → Why Does It Exist?', href: '#why' }
+    },
+    {
+      level: 'Concept',
+      q: 'What is the most reliable way to identify separate responsibilities in a class?',
+      options: [
+        'Count the number of lines in the file.',
+        'Count the number of public methods.',
+        'Ask who (which group of people) would request each change.',
+        'Check how many other classes it imports.'
+      ],
+      answer: 2,
+      why: 'Responsibilities line up with actors — the groups whose needs drive changes. If finance, operations and the database team can each force an edit, that is three responsibilities. Line counts, method counts and import counts are only weak hints.',
+      review: { label: 'SRP → Core Concept', href: '#core' }
+    },
+    {
+      level: 'Concept',
+      q: 'A class named InvoiceFormatter has 14 methods, and all of them are about turning invoice data into printable text. Does this violate SRP?',
+      options: [
+        'Yes, because a class should not have more than a few methods.',
+        'Yes, because 14 methods means 14 responsibilities.',
+        'No, because all the methods serve the same single responsibility.',
+        'No, because formatting classes are exempt from SRP.'
+      ],
+      answer: 2,
+      why: 'SRP counts reasons to change, not methods. All 14 methods change for the same reason — the invoice layout changed — so the class has one responsibility. It is also not true that formatting classes are exempt — no kind of class is exempt from SRP.',
+      review: { label: 'SRP → Common Misconceptions', href: '#misconceptions' }
+    },
+    {
+      level: 'Code',
+      q: 'Look at this class. What is the main design problem?',
+      code: '<span class="k">public class</span> <span class="t">Employee</span> {\n    <span class="k">public double</span> calculatePay()   { <span class="c">/* tax rules */</span> }\n    <span class="k">public</span> <span class="t">String</span> reportHours()   { <span class="c">/* report layout */</span> }\n    <span class="k">public void</span>   save()          { <span class="c">/* JDBC insert */</span> }\n}',
+      options: [
+        'The methods should be static.',
+        'Three unrelated groups of people can each force a change to this one class.',
+        'The class has too few fields.',
+        'The class should implement an interface.'
+      ],
+      answer: 1,
+      why: 'Finance owns the pay rules, operations owns the report layout, and the database team owns storage. Three actors means three reasons to change in one file, which is the textbook SRP violation. Making methods static or adding an interface would not fix that.',
+      review: { label: 'SRP → Bad Design', href: '#bad-design' }
+    },
+    {
+      level: 'Code',
+      q: 'A UserService.register() method validates the input, opens a JDBC connection to insert the row, and then builds an SMTP session to send a welcome email. Which single fact best shows the SRP violation?',
+      options: [
+        'The method is longer than 20 lines.',
+        'A password-rule change and a database migration would both edit this same method.',
+        'It uses try-catch blocks.',
+        'It does not return a value.'
+      ],
+      answer: 1,
+      why: 'The giveaway is that completely unrelated events — a security rule change and an infrastructure migration — land in the same place. Length is only a hint, and try-catch or a void return say nothing about responsibilities.',
+      review: { label: 'SRP → Java Example', href: '#java-example' }
+    },
+    {
+      level: 'Practical',
+      q: 'Which symptom most strongly suggests an SRP violation in a real codebase?',
+      options: [
+        'The class has a constructor with three parameters.',
+        'The same file appears in merge conflicts from three different teams almost every sprint.',
+        'The class name is longer than 20 characters.',
+        'The class is used by more than one other class.'
+      ],
+      answer: 1,
+      why: 'Repeated conflicts from different teams mean different actors are changing the same file, which is exactly what SRP warns about. Constructor size, name length and being widely used are all normal.',
+      review: { label: 'SRP → Why Does It Exist?', href: '#why' }
+    },
+    {
+      level: 'Practical',
+      q: 'After splitting Employee into PayCalculator, HourReporter and EmployeeRepository, what is the clearest practical benefit when the tax rate changes?',
+      options: [
+        'The program runs faster.',
+        'Only PayCalculator is edited, so the report and the storage code cannot be broken by that edit.',
+        'The Employee class can now be deleted.',
+        'The database schema no longer needs migrations.'
+      ],
+      answer: 1,
+      why: 'The change stays inside one small class, so the other two features are untouched and their tests stay green. Performance is unaffected, Employee is still needed to carry the data, and schema migrations are a separate matter.',
+      review: { label: 'SRP → How the Design Changed', href: '#transition' }
+    },
+    {
+      level: 'Concept',
+      q: 'How does SRP relate to cohesion and coupling?',
+      options: [
+        'It lowers cohesion and lowers coupling.',
+        'It raises cohesion and lowers coupling.',
+        'It raises cohesion and raises coupling.',
+        'It has no effect on either.'
+      ],
+      answer: 1,
+      why: 'Cohesion means how closely the things inside one class belong together, and SRP raises it because only related work stays together. Coupling means how strongly parts depend on each other, and SRP lowers the accidental kind, because unrelated code no longer shares fields and private helpers.',
+      review: { label: 'SRP → Core Concept', href: '#core' }
+    },
+    {
+      level: 'Practical',
+      q: 'A developer applies SRP by splitting a 200-line class into 25 classes, each with exactly one method. What is the likely result?',
+      options: [
+        'A better design, because fewer methods per class is always better.',
+        'No change at all, since the total code is the same.',
+        'A worse design, because the logic is scattered and the flow becomes hard to follow.',
+        'A faster application, because smaller classes load quicker.'
+      ],
+      answer: 2,
+      why: 'This is over-applying SRP. The rule is one reason to change, not one method. Splitting code that always changes together adds indirection and makes the flow harder to read, with no benefit.',
+      review: { label: 'SRP → Common Mistakes', href: '#mistakes' }
+    },
+    {
+      level: 'Code',
+      q: 'Which of these classes most clearly violates SRP?',
+      fixedOrder: true,
+      code: '<span class="c">// A</span>\n<span class="k">class</span> <span class="t">OrderValidator</span> { validateItems(); validateAddress(); validateTotal(); }\n\n<span class="c">// B</span>\n<span class="k">class</span> <span class="t">OrderService</span> { placeOrder(); cancelOrder(); }\n\n<span class="c">// C</span>\n<span class="k">class</span> <span class="t">OrderHelper</span> { validateOrder(); saveToDb(); printPdfInvoice(); sendSms(); }\n\n<span class="c">// D</span>\n<span class="k">class</span> <span class="t">OrderRepository</span> { findById(); save(); deleteById(); }',
+      options: [
+        'A — it has three validate methods.',
+        'B — it has two public methods.',
+        'C — validation, storage, PDF printing and SMS all change for different reasons.',
+        'D — repositories always violate SRP.'
+      ],
+      answer: 2,
+      why: 'In A, C and D the methods all serve one purpose (validating, coordinating order actions, storing). Only C mixes four unrelated jobs owned by four different concerns. The vague name "Helper" is another warning sign.',
+      review: { label: 'SRP → Common Mistakes', href: '#mistakes' }
+    },
+    {
+      level: 'Concept',
+      q: 'Why does following SRP usually make unit testing easier?',
+      options: [
+        'Because smaller classes need fewer test methods.',
+        'Because the business logic no longer drags infrastructure such as a database or mail server into the test.',
+        'Because SRP classes do not need tests.',
+        'Because JUnit only works with single-responsibility classes.'
+      ],
+      answer: 1,
+      why: 'Once the calculation lives on its own, testing it means creating a plain object and checking a returned value. You no longer have to start a database or a mail server just to exercise one rule. The total number of tests usually stays about the same.',
+      review: { label: 'SRP → Why Does It Exist?', href: '#why' }
+    },
+    {
+      level: 'Scenario',
+      q: 'ReportService currently builds a report and emails it. A new requirement arrives: the same report must also be posted to Slack. Which change follows SRP best?',
+      options: [
+        'Add an if-else inside ReportService to choose between email and Slack.',
+        'Copy ReportService into SlackReportService and change the sending part.',
+        'Keep report building in one class, and move delivery into separate classes behind a common sender abstraction.',
+        'Add a boolean flag parameter sendToSlack to every method.'
+      ],
+      answer: 2,
+      why: 'Building the report and delivering it are two responsibilities that change for different reasons. Separating them means adding Slack does not touch the report-building code at all. The if-else and the boolean flag keep both jobs tangled, and copying the class duplicates the report logic.',
+      review: { label: 'SRP → Improved Design', href: '#improved-design' }
+    },
+    {
+      level: 'Interview',
+      q: 'How is SRP different from the guideline "a function should do one thing"?',
+      options: [
+        'They are exactly the same rule with different names.',
+        '"Do one thing" is about a method\'s body; SRP is about a class having one reason to change.',
+        'SRP applies only to functions, not classes.',
+        '"Do one thing" applies only to private methods.'
+      ],
+      answer: 1,
+      why: 'Both push toward focused code, but they work at different levels. A method can "do one thing" while still sitting in a class that serves three different actors. SRP asks about the class, and specifically about who forces it to change.',
+      review: { label: 'SRP → Common Misconceptions', href: '#misconceptions' }
+    },
+    {
+      level: 'Concept',
+      q: 'At which levels of software design can the SRP idea be applied?',
+      options: [
+        'Only to classes, because the name says "class".',
+        'Only to classes and methods.',
+        'Only to microservices.',
+        'To methods, classes, packages, modules and services alike.'
+      ],
+      answer: 3,
+      why: 'The idea — one unit, one reason to change — scales. A method, a class, a package, a module and a microservice can each be judged the same way. "Payments service" and "notification service" are separate for exactly this reason.',
+      review: { label: 'SRP → Real-World Usage', href: '#real-world' }
+    },
+    {
+      level: 'Code',
+      q: 'After the refactor, UserRegistrationService.register() calls a validator, a repository and an email sender in order. Does this coordinator violate SRP?',
+      code: '<span class="k">public void</span> register(<span class="t">String</span> email, <span class="t">String</span> password) {\n    validator.validate(email, password);\n    repository.save(<span class="k">new</span> <span class="t">User</span>(email, password));\n    emailSender.sendWelcome(email);\n}',
+      options: [
+        'Yes, because it touches three different areas of the system.',
+        'Yes, because it has three dependencies.',
+        'No, because its only job is deciding the order of the registration steps.',
+        'No, because SRP does not apply to service classes.'
+      ],
+      answer: 2,
+      why: 'Coordinating a sequence is itself one responsibility. This class does not know how validation, storage or email work, so a password-rule change or a database migration will not edit this file. Having several dependencies is not a violation by itself.',
+      review: { label: 'SRP → Improved Design', href: '#improved-design' }
+    },
+    {
+      level: 'Practical',
+      q: 'Which reason for splitting a class is actually driven by SRP?',
+      options: [
+        'The file crossed 300 lines, so it must be split.',
+        'The class has more than 10 methods.',
+        'The team wants more classes so the project looks better organised.',
+        'Two parts of the class change for clearly different business reasons.'
+      ],
+      answer: 3,
+      why: 'Different business reasons to change is the only real SRP criterion here. Line and method counts are hints that something might be wrong, but plenty of large classes have a single responsibility, and plenty of small classes serve two masters. "More classes looks better organised" is not a design argument at all.',
+      review: { label: 'SRP → Common Mistakes', href: '#mistakes' }
+    },
+    {
+      level: 'Interview',
+      q: 'Two developers argue about a class. Developer A says "this class always changes together, in the same commit, by the same person — leave it". Developer B says "it is 400 lines, split it". Who is applying SRP correctly?',
+      options: [
+        'Developer A, because there is only one reason to change.',
+        'Developer B, because 400 lines is too many.',
+        'Neither, because SRP only applies to interfaces.',
+        'Both are equally right, since SRP has no clear rule.'
+      ],
+      answer: 0,
+      why: 'If the whole class changes together for one reason, it has one responsibility, and splitting it only adds indirection. Size is a hint worth investigating, but it is not the criterion.',
+      review: { label: 'SRP → Deep Revision', href: '#deep-revision' }
+    },
+    {
+      level: 'Scenario',
+      q: 'A class is edited by the accounting team when tax law changes, and by the reporting team when the export layout changes. Both teams have broken each other\'s features twice this year. What is the right first action?',
+      options: [
+        'Add more unit tests and keep the class as it is.',
+        'Extract the tax logic and the export logic into two classes, each owned by one team.',
+        'Lock the file so only one team can edit it.',
+        'Rename the class to something more general so both jobs fit the name.'
+      ],
+      answer: 1,
+      why: 'Two actors forcing changes to one file is the exact situation SRP addresses, and the fix is to separate them so each team edits its own class. Tests help catch damage but do not remove the shared state that causes it, locking the file blocks work, and a vaguer name makes the problem easier to ignore.',
+      review: { label: 'SRP → Core Concept', href: '#core' }
+    }
+  ]
+});
+</script>
+</body>
+</html>

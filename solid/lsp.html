@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liskov Substitution Principle (LSP) — my-notes</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <button class="icon-btn" id="menu-toggle" type="button" aria-label="Toggle menu">☰</button>
+  <a class="brand" href="../index.html">my<span>-notes</span></a>
+  <span class="crumb">SOLID &rsaquo; Liskov Substitution Principle</span>
+  <span class="spacer"></span>
+  <button class="icon-btn" id="theme-toggle" type="button">☾ Dark</button>
+</header>
+
+<div class="layout">
+<nav class="sidebar">
+  <h4>SOLID</h4>
+  <ul>
+    <li><a href="index.html">Overview &amp; Combined Test</a></li>
+    <li><a href="srp.html">S — Single Responsibility</a></li>
+    <li><a href="ocp.html">O — Open/Closed</a></li>
+    <li><a href="lsp.html" class="current">L — Liskov Substitution</a></li>
+    <li><a href="isp.html">I — Interface Segregation</a></li>
+    <li><a href="dip.html">D — Dependency Inversion</a></li>
+  </ul>
+
+  <h4>On this page</h4>
+  <ul class="toc">
+    <li><a href="#what-is-it">1. What Is It?</a></li>
+    <li><a href="#simple-words">2. In Very Simple Words</a></li>
+    <li><a href="#analogy">3. Real-Life Analogy</a></li>
+    <li><a href="#why">4. Why Does It Exist?</a></li>
+    <li><a href="#core">5. Core Concept</a></li>
+    <li><a href="#diagram">6. Transition Diagram</a></li>
+    <li><a href="#walkthrough" class="sub">↳ Visual Walkthrough</a></li>
+    <li><a href="#simple-example">7. Simple Example</a></li>
+    <li><a href="#java-example">8. Java Example</a></li>
+    <li><a href="#bad-design">9. Bad Design</a></li>
+    <li><a href="#improved-design">10. Improved Design</a></li>
+    <li><a href="#transition">11. How the Design Changed</a></li>
+    <li><a href="#real-world">12. Real-World Usage</a></li>
+    <li><a href="#mistakes">13. Common Mistakes</a></li>
+    <li><a href="#misconceptions">14. Common Misconceptions</a></li>
+    <li><a href="#interview-questions">15. Interview Questions</a></li>
+    <li><a href="#interview-answer">16. Interview Answer</a></li>
+    <li><a href="#quick-revision">17. Quick Revision</a></li>
+    <li><a href="#deep-revision">18. Deep Revision</a></li>
+    <li><a href="#related">19. Related Topics</a></li>
+    <li><a href="#test">20. Knowledge Test</a></li>
+    <li><a href="#review">21. Test Review</a></li>
+  </ul>
+</nav>
+
+<main class="content">
+
+<h1>Liskov Substitution Principle</h1>
+<p class="lede">The “L” in SOLID. The one that says inheritance is a promise, not just a shortcut for reusing code.</p>
+
+<div class="canonical">
+  <span class="note-title">Canonical meaning — use this definition everywhere</span>
+  <p>If <code>B</code> is a subtype of <code>A</code>, then you should be able to use a <code>B</code> anywhere an <code>A</code> is expected and the program should still behave correctly. In short: <b>a subclass must keep the promises its parent made.</b></p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="what-is-it"><span class="section-num">1.</span> What Is It?</h2>
+
+<p>The Liskov Substitution Principle (LSP) is about whether a child class can safely stand in for its parent.</p>
+
+<div class="term">
+  <p><b>Substitution</b> means replacing an object with another object of a subtype. If a method takes a <code>Bird</code>, you can pass it a <code>Sparrow</code>. That is substitution.</p>
+</div>
+
+<div class="term">
+  <p><b>Contract</b> means the promises a class makes about how its methods behave: what they accept, what they return, what they throw, and what stays true about the object afterwards. The contract is not just the method signature — the compiler checks signatures, but only the contract makes the code correct.</p>
+</div>
+
+<p>LSP says: substitution must be <b>safe</b>. Code written against the parent must keep working, unchanged, when a child is passed in. If the caller has to write <code>if (x instanceof Penguin)</code> to protect itself, the subclass has broken the principle.</p>
+
+<!-- ===================================================== -->
+<h2 id="simple-words"><span class="section-num">2.</span> In Very Simple Words</h2>
+
+<p>A subclass must not surprise the code that was written for the parent class.</p>
+
+<p>Java will happily let you write <code>class Penguin extends Bird</code> and then make <code>fly()</code> throw an exception. It compiles. But every piece of existing code that calls <code>bird.fly()</code> now has a hidden crash waiting for it. The compiler said yes; the design said no.</p>
+
+<div class="note">
+  <span class="note-title">The one-line test</span>
+  <p>Can I pass this subclass into existing code that expects the parent, without reading that code and without adding an <code>if</code>? If yes, LSP holds. If no, the inheritance is wrong.</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="analogy"><span class="section-num">3.</span> Real-Life Analogy</h2>
+
+<p>A shop sells pens. The promise a pen makes is simple: <b>it writes on paper</b>.</p>
+
+<p>Now the shop starts selling a “decorative pen”. It is shaped like a pen, sold in the pen section, and labelled a pen. But it has no ink. It is a pen by <i>name and shape</i>, and it fails the one promise pens make.</p>
+
+<p>Everything downstream breaks. The clerk who hands a customer “any pen” to sign a receipt now has to remember: <i>except the decorative ones</i>. The signing process, which worked fine before, must be changed to check the type of pen. That check is the smell: the parent’s promise was not kept, so every user of the parent now needs special knowledge about the child.</p>
+
+<p><b>Connect it to code.</b> The pen is the parent class, “writes on paper” is the contract, and the decorative pen is a subclass that breaks it. The clerk’s extra check is the <code>instanceof</code> you are forced to write. The right fix is not a better check — it is to stop calling the decorative object a pen.</p>
+
+<div class="note">
+  <span class="note-title">The classic programming version</span>
+  <p>In biology, a penguin is a bird. In code, if <code>Bird</code> promises <code>fly()</code>, then <code>Penguin extends Bird</code> is a lie. Real-world “is-a” is not the same as code “is-a”. Code “is-a” means <b>“can be used in place of, safely”</b>.</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="why"><span class="section-num">4.</span> Why Does It Exist?</h2>
+
+<p>Because the entire value of polymorphism depends on substitution being trustworthy.</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Problem</th><th>What it feels like in real work</th></tr>
+  <tr>
+    <td>Runtime crashes</td>
+    <td>Code that compiles and passes review throws <code>UnsupportedOperationException</code> in production, only for one subclass.</td>
+  </tr>
+  <tr>
+    <td><code>instanceof</code> everywhere</td>
+    <td>Callers start defending themselves: <code>if (x instanceof Square) { ... }</code>. Now adding a subclass means editing all those callers, which also destroys <a href="ocp.html">OCP</a>.</td>
+  </tr>
+  <tr>
+    <td>Tests that pass for the parent but fail for the child</td>
+    <td>You cannot write one test suite for the abstraction, because each subclass behaves differently.</td>
+  </tr>
+  <tr>
+    <td>Unreliable abstractions</td>
+    <td>Nobody trusts the interface any more, so people code against concrete classes instead — and lose all the flexibility.</td>
+  </tr>
+</table>
+</div>
+
+<p>LSP is the principle that makes an abstraction actually mean something. Without it, <code>List</code> would just be a suggestion.</p>
+
+<!-- ===================================================== -->
+<h2 id="core"><span class="section-num">5.</span> Core Concept</h2>
+
+<p>A subclass keeps the parent’s promise when it follows four rules. Each rule sounds academic, so here it is in plain English first.</p>
+
+<h3>Rule 1 — Do not demand more than the parent (preconditions cannot be strengthened)</h3>
+<div class="term">
+  <p><b>Precondition</b> means what must be true <i>before</i> a method is called for it to work. Example: “the amount must be positive”.</p>
+</div>
+<p>If the parent accepts any positive amount, the child cannot suddenly demand amounts above 100. Existing callers were never told about that extra rule, so they will pass 50 and get an exception.</p>
+
+<h3>Rule 2 — Do not deliver less than the parent (postconditions cannot be weakened)</h3>
+<div class="term">
+  <p><b>Postcondition</b> means what the method guarantees is true <i>after</i> it returns. Example: “returns a non-null list, sorted ascending”.</p>
+</div>
+<p>If the parent guarantees a sorted, non-null list, the child cannot return <code>null</code> or an unsorted list. Callers rely on that guarantee without checking.</p>
+
+<h3>Rule 3 — Keep the parent’s rules about its own state true (invariants must be preserved)</h3>
+<div class="term">
+  <p><b>Invariant</b> means something that is always true about an object for its whole life. Example: “a bank account balance is never negative”, or “width and height can be set independently”.</p>
+</div>
+<p>The famous <code>Square extends Rectangle</code> failure is exactly this: <code>Rectangle</code> has the invariant “width and height are independent”, and <code>Square</code> destroys it.</p>
+
+<h3>Rule 4 — Do not throw surprises</h3>
+<p>The child must not throw new kinds of exceptions that callers of the parent were not prepared for. Overriding a method just to throw <code>UnsupportedOperationException</code> is the clearest possible LSP violation: the method exists in the type, but calling it is a crash.</p>
+
+<div class="note warn">
+  <span class="note-title">The easy way to remember it</span>
+  <p>A subclass may <b>accept more</b> and <b>promise more</b>. It may never <b>accept less</b> or <b>promise less</b>.</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="diagram"><span class="section-num">6.</span> Transition Diagram</h2>
+
+<figure class="diagram">
+<svg viewBox="0 0 840 400" role="img" aria-label="Diagram showing Square extending Rectangle breaking client code, and the fixed design where both implement a Shape interface">
+  <defs>
+    <marker id="arrLsp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" class="d-arrow"/>
+    </marker>
+    <marker id="arrLspOpen" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <path d="M 1 1 L 11 6 L 1 11" class="d-line" fill="none"/>
+    </marker>
+  </defs>
+
+  <!-- BEFORE -->
+  <text x="170" y="20" class="d-title" text-anchor="middle">BEFORE — substitution breaks</text>
+
+  <rect x="30" y="40" width="280" height="82" rx="10" class="d-box"/>
+  <text x="170" y="60" class="d-title" text-anchor="middle">client code, written for Rectangle</text>
+  <text x="46" y="82"  class="d-mono">r.setWidth(5); r.setHeight(4);</text>
+  <text x="46" y="104" class="d-mono">assert r.area() == 20;</text>
+
+  <path d="M 170 124 L 170 152" class="d-line" marker-end="url(#arrLsp)"/>
+  <text x="204" y="142" class="d-muted">uses</text>
+
+  <rect x="85" y="154" width="170" height="38" rx="8" class="d-box"/>
+  <text x="170" y="178" class="d-title" text-anchor="middle">Rectangle</text>
+
+  <path d="M 170 254 L 170 198" class="d-line" marker-end="url(#arrLspOpen)"/>
+  <text x="206" y="230" class="d-muted">extends</text>
+
+  <rect x="85" y="256" width="170" height="38" rx="8" class="d-box-bad"/>
+  <text x="170" y="280" class="d-title" text-anchor="middle">Square</text>
+
+  <text x="170" y="322" class="d-label-bad" text-anchor="middle">setWidth also changes height</text>
+  <text x="170" y="342" class="d-label-bad" text-anchor="middle">area() == 16, assertion fails</text>
+  <text x="170" y="364" class="d-muted" text-anchor="middle">caller must add: if (r instanceof Square)</text>
+
+  <!-- ARROW -->
+  <path d="M 340 190 L 410 190" class="d-line" marker-end="url(#arrLsp)"/>
+  <text x="375" y="179" class="d-text" text-anchor="middle">drop the false</text>
+  <text x="375" y="218" class="d-text" text-anchor="middle">is-a relationship</text>
+
+  <!-- AFTER -->
+  <text x="650" y="20" class="d-title" text-anchor="middle">AFTER — substitution is safe</text>
+
+  <rect x="510" y="40" width="280" height="60" rx="10" class="d-box"/>
+  <text x="650" y="60" class="d-title" text-anchor="middle">client code, written for Shape</text>
+  <text x="526" y="84" class="d-mono">total += shape.area();</text>
+
+  <path d="M 650 102 L 650 138" class="d-line" marker-end="url(#arrLsp)"/>
+  <text x="684" y="126" class="d-muted">uses</text>
+
+  <rect x="565" y="140" width="170" height="46" rx="8" class="d-box-acc"/>
+  <text x="650" y="159" class="d-title" text-anchor="middle">«interface» Shape</text>
+  <text x="650" y="177" class="d-mono" text-anchor="middle">area()</text>
+
+  <path d="M 555 250 L 555 212 L 615 212 L 615 190" class="d-line-dash" marker-end="url(#arrLspOpen)"/>
+  <path d="M 745 250 L 745 212 L 685 212 L 685 190" class="d-line-dash" marker-end="url(#arrLspOpen)"/>
+
+  <rect x="480" y="252" width="150" height="60" rx="8" class="d-box-good"/>
+  <text x="555" y="272" class="d-title" text-anchor="middle">Rectangle</text>
+  <text x="555" y="292" class="d-muted" text-anchor="middle">width, height</text>
+
+  <rect x="670" y="252" width="150" height="60" rx="8" class="d-box-good"/>
+  <text x="745" y="272" class="d-title" text-anchor="middle">Square</text>
+  <text x="745" y="292" class="d-muted" text-anchor="middle">side</text>
+
+  <text x="650" y="344" class="d-label-good" text-anchor="middle">no shared mutable state, no broken promise</text>
+  <text x="650" y="364" class="d-muted" text-anchor="middle">either one can be passed in safely</text>
+</svg>
+<figcaption>Square is not a Rectangle in code, because it cannot keep Rectangle’s promise that width and height move independently. Making both implement a smaller, honest contract fixes it.</figcaption>
+</figure>
+
+<h3 id="walkthrough">Visual Walkthrough — step by step</h3>
+<p class="scene-hint">The <code>Square extends Rectangle</code> failure, one step at a time — including the moment the caller starts defending itself. Use <b>Next</b>, the dots, or the ← → arrow keys.</p>
+
+<div id="scene"></div>
+
+<!-- ===================================================== -->
+<h2 id="simple-example"><span class="section-num">7.</span> Simple Example</h2>
+
+<p>A zoo app has a <code>Bird</code> class with a <code>fly()</code> method, because most birds fly.</p>
+
+<pre><code><span class="k">class</span> <span class="t">Bird</span> {
+    <span class="k">void</span> fly() { <span class="c">/* take off */</span> }
+}
+
+<span class="k">class</span> <span class="t">Sparrow</span> <span class="k">extends</span> <span class="t">Bird</span> { }        <span class="c">// fine</span>
+
+<span class="k">class</span> <span class="t">Penguin</span> <span class="k">extends</span> <span class="t">Bird</span> {
+    <span class="k">void</span> fly() {
+        <span class="k">throw new</span> <span class="t">UnsupportedOperationException</span>(<span class="s">"Penguins can't fly"</span>);
+    }
+}</code></pre>
+
+<p>Now this perfectly reasonable code is broken:</p>
+
+<pre><code><span class="k">void</span> releaseAll(<span class="t">List</span>&lt;<span class="t">Bird</span>&gt; birds) {
+    <span class="k">for</span> (<span class="t">Bird</span> b : birds) {
+        b.fly();      <span class="c">// crashes the whole loop when a Penguin appears</span>
+    }
+}</code></pre>
+
+<p>The fix is not a <code>try-catch</code> and not an <code>instanceof</code>. The fix is to stop pretending that “can fly” is part of what it means to be a bird:</p>
+
+<pre><code><span class="k">class</span> <span class="t">Bird</span> { <span class="k">void</span> eat() { } }
+
+<span class="k">interface</span> <span class="t">Flyable</span> { <span class="k">void</span> fly(); }
+
+<span class="k">class</span> <span class="t">Sparrow</span> <span class="k">extends</span> <span class="t">Bird</span> <span class="k">implements</span> <span class="t">Flyable</span> {
+    <span class="k">public void</span> fly() { <span class="c">/* take off */</span> }
+}
+
+<span class="k">class</span> <span class="t">Penguin</span> <span class="k">extends</span> <span class="t">Bird</span> {
+    <span class="k">void</span> swim() { }
+}</code></pre>
+
+<p>Now <code>releaseAll(List&lt;Flyable&gt;)</code> cannot even be handed a penguin. The compiler enforces what used to be a runtime crash.</p>
+
+<!-- ===================================================== -->
+<h2 id="java-example"><span class="section-num">8.</span> Java Example</h2>
+
+<p>The most famous LSP example, because it looks completely correct until you run it.</p>
+
+<p>In mathematics, a square <i>is</i> a rectangle. So this feels natural:</p>
+
+<pre><code><span class="k">class</span> <span class="t">Rectangle</span> {
+    <span class="k">protected int</span> width, height;
+
+    <span class="k">public void</span> setWidth(<span class="k">int</span> w)  { <span class="k">this</span>.width = w; }
+    <span class="k">public void</span> setHeight(<span class="k">int</span> h) { <span class="k">this</span>.height = h; }
+    <span class="k">public int</span>  area()          { <span class="k">return</span> width * height; }
+}</code></pre>
+
+<p><code>Rectangle</code> quietly makes a promise here, even though nobody wrote it down: <b>setting the width does not change the height</b>. That promise is an invariant, and the next class breaks it.</p>
+
+<!-- ===================================================== -->
+<h2 id="bad-design"><span class="section-num">9.</span> Bad Design</h2>
+
+<p class="code-label bad">Bad — a subclass that cannot keep the parent’s promise</p>
+<pre class="bad"><code><span class="k">class</span> <span class="t">Square</span> <span class="k">extends</span> <span class="t">Rectangle</span> {
+
+    <span class="c">// A square must stay square, so both sides must move together.</span>
+    <span class="k">@Override public void</span> setWidth(<span class="k">int</span> w)  { <span class="k">this</span>.width = w; <span class="k">this</span>.height = w; }
+    <span class="k">@Override public void</span> setHeight(<span class="k">int</span> h) { <span class="k">this</span>.width = h; <span class="k">this</span>.height = h; }
+}</code></pre>
+
+<p>Now look at code that was written long before <code>Square</code> existed, and never changed:</p>
+
+<pre class="bad"><code><span class="k">void</span> resizeAndCheck(<span class="t">Rectangle</span> r) {
+    r.setWidth(<span class="t">5</span>);
+    r.setHeight(<span class="t">4</span>);
+
+    <span class="c">// Every rectangle in the world: 5 * 4 = 20</span>
+    <span class="k">if</span> (r.area() != <span class="t">20</span>) {
+        <span class="k">throw new</span> <span class="t">AssertionError</span>(<span class="s">"expected 20 but was "</span> + r.area());
+    }
+}
+
+resizeAndCheck(<span class="k">new</span> <span class="t">Rectangle</span>());   <span class="c">// passes</span>
+resizeAndCheck(<span class="k">new</span> <span class="t">Square</span>());      <span class="c">// FAILS: area is 16, not 20</span></code></pre>
+
+<h3>What actually goes wrong here</h3>
+<ul>
+  <li><b>The code compiles perfectly.</b> The signatures match; only the behaviour is wrong. This is why LSP matters — the compiler cannot catch it.</li>
+  <li><b>The caller did nothing wrong.</b> It used the documented behaviour of <code>Rectangle</code>. It was broken by a class it has never heard of.</li>
+  <li><b>The “fix” makes things worse.</b> The obvious patch is <code>if (r instanceof Square)</code> in the caller. Now every caller needs that check, adding a subclass means editing all of them, and you have destroyed <a href="ocp.html">OCP</a> as well.</li>
+  <li><b>The real cause:</b> real-world “is-a” was copied into code. In geometry a square is a rectangle. In code, <b>“is-a” means “can safely replace”</b>, and a mutable square cannot replace a mutable rectangle.</li>
+</ul>
+
+<!-- ===================================================== -->
+<h2 id="improved-design"><span class="section-num">10.</span> Improved Design</h2>
+
+<p>Two fixes, both valid. Pick based on what your code actually needs.</p>
+
+<h3>Fix 1 — a smaller, honest contract</h3>
+<p>The problem only exists because <code>Rectangle</code> promised independent setters. Remove that promise from the shared type.</p>
+
+<p class="code-label good">Good — share only what is really common</p>
+<pre class="good"><code><span class="k">public interface</span> <span class="t">Shape</span> {
+    <span class="k">int</span> area();
+}
+
+<span class="k">public class</span> <span class="t">Rectangle</span> <span class="k">implements</span> <span class="t">Shape</span> {
+    <span class="k">private final int</span> width, height;
+
+    <span class="k">public</span> <span class="t">Rectangle</span>(<span class="k">int</span> width, <span class="k">int</span> height) {
+        <span class="k">this</span>.width = width;
+        <span class="k">this</span>.height = height;
+    }
+
+    <span class="k">public int</span> area() { <span class="k">return</span> width * height; }
+}
+
+<span class="k">public class</span> <span class="t">Square</span> <span class="k">implements</span> <span class="t">Shape</span> {
+    <span class="k">private final int</span> side;
+
+    <span class="k">public</span> <span class="t">Square</span>(<span class="k">int</span> side) { <span class="k">this</span>.side = side; }
+
+    <span class="k">public int</span> area() { <span class="k">return</span> side * side; }
+}</code></pre>
+
+<p>Any code written against <code>Shape</code> works with both, forever. There is no promise left to break, because <code>Shape</code> only promises <code>area()</code> — and both keep that promise honestly.</p>
+
+<h3>Fix 2 — make it immutable</h3>
+<p>Notice the <code>final</code> fields above. Most LSP violations of this kind come from <b>mutable state shared through inheritance</b>. If an object cannot be changed after construction, a subclass has far fewer promises it can break.</p>
+
+<div class="note good">
+  <span class="note-title">The rule that prevents most of these bugs</span>
+  <p>Before writing <code>extends</code>, ask: <b>“can this child do everything the parent promises, with no exceptions and no extra conditions?”</b> If the answer contains the word “except”, use composition or a separate interface instead.</p>
+</div>
+
+<h3>The general repair recipe</h3>
+<ol>
+  <li>If the child cannot do something the parent promises → the parent’s contract is too big. Split it (this is <a href="isp.html">ISP</a>).</li>
+  <li>If the child needs the parent’s code but not its identity → use composition: hold the parent as a field instead of extending it.</li>
+  <li>If the trouble comes from setters → make the type immutable.</li>
+</ol>
+
+<!-- ===================================================== -->
+<h2 id="transition"><span class="section-num">11.</span> How the Design Changed</h2>
+
+<div class="table-wrap">
+<table>
+  <tr><th></th><th>Before</th><th>After</th></tr>
+  <tr><td>Relationship</td><td><code>Square extends Rectangle</code></td><td>Both implement <code>Shape</code></td></tr>
+  <tr><td>Shared promise</td><td>Independent width and height + area</td><td>Only <code>area()</code></td></tr>
+  <tr><td>Passing a Square to old code</td><td>Silently wrong result</td><td>Correct, or a compile error</td></tr>
+  <tr><td><code>instanceof</code> in callers</td><td>Needed</td><td>Not needed</td></tr>
+  <tr><td>Where the error shows up</td><td>Runtime, in production</td><td>Compile time, or not at all</td></tr>
+  <tr><td>State</td><td>Mutable, inherited</td><td>Immutable, owned</td></tr>
+</table>
+</div>
+
+<p>The key conceptual move: <b>the shared type shrank to what is actually shared.</b> Inheritance was being used to reuse fields, when the two shapes only ever agreed on one thing — that they have an area.</p>
+
+<!-- ===================================================== -->
+<h2 id="real-world"><span class="section-num">12.</span> Real-World Usage</h2>
+
+<h3>A violation inside the JDK itself</h3>
+<pre><code><span class="t">List</span>&lt;<span class="t">String</span>&gt; list = <span class="t">Arrays</span>.asList(<span class="s">"a"</span>, <span class="s">"b"</span>);
+list.add(<span class="s">"c"</span>);   <span class="c">// UnsupportedOperationException at runtime</span></code></pre>
+<p><code>List</code> declares <code>add()</code>, so any code holding a <code>List</code> reasonably expects to be able to add. The fixed-size list returned by <code>Arrays.asList</code> cannot, and the same is true for <code>Collections.unmodifiableList(...)</code> and <code>List.of(...)</code>. This is a well-known LSP violation that the JDK accepted for practical reasons — and it is exactly why you should be careful about what you promise in a widely used interface.</p>
+
+<h3>Places where LSP is respected, and it shows</h3>
+<ul>
+  <li><b><code>InputStream</code>.</b> <code>FileInputStream</code>, <code>ByteArrayInputStream</code> and a socket stream all behave the same way for <code>read()</code>, so code that copies a stream works with any of them.</li>
+  <li><b>JDBC.</b> Any driver can be swapped in because they all honour the same contract.</li>
+  <li><b>Spring <code>@Repository</code> implementations.</b> A JPA and an in-memory implementation of the same interface must behave the same, otherwise your tests using the in-memory one prove nothing.</li>
+  <li><b>Test doubles.</b> A mock or fake that behaves differently from the real thing is an LSP violation — and it is why some green test suites still ship bugs.</li>
+</ul>
+
+<!-- ===================================================== -->
+<h2 id="mistakes"><span class="section-num">13.</span> Common Mistakes</h2>
+
+<ol>
+  <li><b>Using inheritance to reuse code.</b> <code>extends</code> means “is a kind of, and keeps every promise”, not “I want those fields and methods”. If you only want the code, hold an instance as a field instead.</li>
+  <li><b>Overriding a method to throw <code>UnsupportedOperationException</code>.</b> This is the loudest possible signal that the type hierarchy is wrong.</li>
+  <li><b>Adding stricter validation in the override.</b> The parent accepts any positive amount; the child rejects anything under 100. Existing callers now fail for input that used to be valid.</li>
+  <li><b>Returning <code>null</code> where the parent returns an empty collection.</b> The parent promised “never null”, so callers do not check — and the child hands them a <code>NullPointerException</code>.</li>
+  <li><b>Copying real-world taxonomy into class hierarchies.</b> Penguin is a bird, square is a rectangle, and a savings account is an account — none of these are automatically true in code.</li>
+  <li><b>Fixing the caller instead of the hierarchy.</b> Adding <code>instanceof</code> checks hides the design error and spreads it across the codebase.</li>
+  <li><b>Silently doing nothing in an override.</b> An empty override is not safer than an exception — it just turns a loud failure into a silent one.</li>
+</ol>
+
+<!-- ===================================================== -->
+<h2 id="misconceptions"><span class="section-num">14.</span> Common Misconceptions</h2>
+
+<div class="table-wrap">
+<table>
+  <tr><th>People often think…</th><th>Actually…</th></tr>
+  <tr><td>“If it compiles, substitution is safe.”</td><td>The compiler only checks signatures. LSP is about behaviour, which the compiler cannot see.</td></tr>
+  <tr><td>“LSP only applies to <code>extends</code>.”</td><td>It applies to any subtype relationship, including <code>implements</code>. Two implementations of one interface must behave consistently too.</td></tr>
+  <tr><td>“A subclass may never change behaviour.”</td><td>It may — that is the point of polymorphism. It may not <i>break the promise</i>. <code>Circle.area()</code> and <code>Square.area()</code> compute differently and both are fine.</td></tr>
+  <tr><td>“Square extends Rectangle is fine because maths says so.”</td><td>Code “is-a” means “can safely replace”. With mutable setters, a square cannot.</td></tr>
+  <tr><td>“Catching the exception in the caller fixes it.”</td><td>That is a workaround that spreads knowledge of the broken subclass everywhere.</td></tr>
+  <tr><td>“LSP is only theory, not everyday code.”</td><td><code>Arrays.asList().add()</code> throwing at runtime is an LSP violation you have probably already hit.</td></tr>
+</table>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="interview-questions"><span class="section-num">15.</span> Interview Questions</h2>
+
+<ol>
+  <li>State the Liskov Substitution Principle in your own words.</li>
+  <li>Why is <code>Square extends Rectangle</code> a problem, given that a square really is a rectangle?</li>
+  <li>What are preconditions, postconditions and invariants, and what does LSP say about each?</li>
+  <li>Give an LSP violation from the Java standard library.</li>
+  <li>Why is throwing <code>UnsupportedOperationException</code> in an override a design smell?</li>
+  <li>Can a subclass ever be stricter about its inputs than its parent? Why not?</li>
+  <li>How do <code>instanceof</code> checks in a caller point to an LSP violation?</li>
+  <li>How does LSP relate to OCP?</li>
+  <li>How does immutability help with LSP?</li>
+  <li>When should you use composition instead of inheritance?</li>
+</ol>
+
+<!-- ===================================================== -->
+<h2 id="interview-answer"><span class="section-num">16.</span> Interview Answer</h2>
+
+<div class="note">
+  <span class="note-title">Say this</span>
+  <p>“LSP says that if I have code written against a parent type, I should be able to pass in any subtype and the code should still behave correctly — without the caller knowing which subtype it got. So a subclass must keep the promises the parent made: it cannot demand stricter inputs, it cannot return weaker guarantees, it cannot break the parent’s invariants, and it cannot throw exceptions the caller was not prepared for.</p>
+  <p>The classic example is <code>Square extends Rectangle</code>. Rectangle promises that setting the width does not change the height. A square has to change both, so old code that sets width 5, height 4 and expects area 20 gets 16 instead. It compiles fine — the compiler only checks signatures, not behaviour.</p>
+  <p>My practical test is: if callers have to write <code>instanceof</code> or wrap calls in try-catch to protect themselves from one subclass, the hierarchy is wrong. The fix is usually to shrink the shared contract to what is genuinely common, use composition instead of inheritance, or make the type immutable — mutable state inherited through a hierarchy causes most of these bugs.”</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="quick-revision"><span class="section-num">17.</span> Quick Revision</h2>
+
+<div class="note good">
+  <span class="note-title">30 seconds</span>
+  <p><b>LSP:</b> a subclass must be usable anywhere the parent is used, without surprises.</p>
+  <p><b>Analogy:</b> a “pen” with no ink. It fits the shape, it breaks the promise.</p>
+  <p><b>Four rules:</b> don’t demand more (preconditions), don’t deliver less (postconditions), keep the parent’s invariants, don’t throw new surprises.</p>
+  <p><b>Smell:</b> <code>UnsupportedOperationException</code> in an override, or <code>instanceof</code> checks in callers.</p>
+  <p><b>Fix:</b> shrink the shared contract, use composition instead of <code>extends</code>, or make the type immutable.</p>
+  <p><b>Remember:</b> code “is-a” means “can safely replace”, not the real-world dictionary meaning.</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="deep-revision"><span class="section-num">18.</span> Deep Revision</h2>
+
+<h3>The definition, precisely</h3>
+<p>If <code>B</code> is a subtype of <code>A</code>, any program written correctly against <code>A</code> must remain correct when a <code>B</code> is substituted for the <code>A</code>. The subtype must keep the supertype’s contract: preconditions may be relaxed but not tightened, postconditions may be strengthened but not weakened, and invariants must hold.</p>
+
+<h3>Why it works</h3>
+<p>Polymorphism means the caller does not know which concrete class it is holding. That is only safe if every possible class behaves the way the type promised. The moment one subtype behaves differently, every caller either becomes wrong or has to learn about that subtype — which removes the entire benefit of having the abstraction.</p>
+
+<h3>The practical procedure</h3>
+<ol>
+  <li>Write down what the parent type promises: accepted inputs, returned values, exceptions, and what stays true about the object.</li>
+  <li>For each subclass, check every promise. Any answer containing “except” is a violation.</li>
+  <li>If a promise cannot be kept, the shared type is too big — split it into smaller interfaces.</li>
+  <li>If you only wanted the parent’s code, switch to composition.</li>
+  <li>Write one test suite against the abstraction and run it for every implementation. If it passes for all of them, LSP holds. If a test needs an <code>if</code> for one implementation, it does not.</li>
+</ol>
+
+<h3>Signals you can grep for</h3>
+<ul>
+  <li><code>UnsupportedOperationException</code> inside an override</li>
+  <li><code>instanceof</code> or <code>getClass() ==</code> in a caller that holds an abstract type</li>
+  <li>An override whose body is empty</li>
+  <li>Javadoc on an override that starts with “unlike the parent…”</li>
+</ul>
+
+<h3>How it connects to the other principles</h3>
+<ul>
+  <li><b>OCP</b> depends on LSP: closed code holds an abstraction and trusts every implementation. One misbehaving implementation breaks the untouched caller anyway.</li>
+  <li><b>ISP</b> is often the cure: a subclass that cannot keep every promise is usually being forced to implement an interface that is too large.</li>
+  <li><b>DIP</b> is only worth doing if LSP holds; otherwise “depend on the abstraction” means depending on something unreliable.</li>
+</ul>
+
+<!-- ===================================================== -->
+<h2 id="related"><span class="section-num">19.</span> Related Topics</h2>
+<ul>
+  <li><a href="index.html">SOLID Overview</a> — how all five principles fit together</li>
+  <li><a href="ocp.html">Open/Closed Principle</a> — the principle LSP protects</li>
+  <li><a href="isp.html">Interface Segregation Principle</a> — usually the cure for a broken hierarchy</li>
+  <li><a href="dip.html">Dependency Inversion Principle</a> — depend on abstractions you can trust</li>
+</ul>
+
+<!-- ===================================================== -->
+<h2 id="test"><span class="section-num">20.</span> Knowledge Test</h2>
+<p>20 questions. Pick an answer, submit it, and you will see whether it was right along with the explanation. Your result and full review appear in <a href="#review">section 21</a> after you answer everything.</p>
+
+<div id="quiz" class="quiz"></div>
+
+<!-- ===================================================== -->
+<h2 id="review"><span class="section-num">21.</span> Test Review</h2>
+<p class="quiz-hint" data-quiz-placeholder>Your score and an answer-by-answer review will appear here once you have answered all 20 questions and pressed <b>Show Result</b>.</p>
+<div id="quiz-review"></div>
+
+<div class="pager">
+  <a class="prev" href="ocp.html"><span class="dir">Previous</span><span class="ttl">Open/Closed Principle</span></a>
+  <a class="next" href="isp.html"><span class="dir">Next</span><span class="ttl">Interface Segregation Principle</span></a>
+</div>
+
+<p class="foot">my-notes · SOLID · Liskov Substitution Principle</p>
+
+</main>
+</div>
+
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/scene.js"></script>
+<script src="../assets/js/quiz.js"></script>
+<script>
+/* ---- Visual walkthrough: a subclass that cannot keep the parent's promise ---- */
+(function () {
+var n = sceneNode, e = sceneEdge;
+
+initScene({
+  mount: '#scene',
+  width: 820,
+  height: 460,
+  steps: [
+
+  { title: 'Looks completely correct',
+    caption: 'A square is a rectangle, so this hierarchy feels obvious.',
+    bullets: [
+      'The client was written years before <code>Square</code> existed.',
+      'It uses only the documented behaviour of <code>Rectangle</code>.',
+      'Everything compiles, and code review finds nothing wrong.'
+    ],
+    nodes: [
+      n('client', 30, 34, 320, 92, { l: 'client code (written for Rectangle)', sub: 'r.setWidth(5); r.setHeight(4);<br>expects area() == 20' }),
+      n('rect', 95, 190, 250, 62, { l: 'Rectangle', sub: 'width, height — independent' }),
+      n('square', 95, 310, 250, 62, { l: 'Square', sub: 'extends Rectangle' }),
+      n('note', 440, 60, 330, 76, { t: 'note', l: 'In mathematics a square really <i>is</i> a rectangle,<br>so inheritance looks like the natural fit.' })
+    ],
+    edges: [e('client', 'rect', { label: 'uses' }), e('square', 'rect', { k: 'impl', label: 'extends' })],
+    code: { file: 'Rectangle.java', note: 'note the promise nobody wrote down', src:
+`class Rectangle {
+    protected int width, height;
+
+    public void setWidth(int w)  { this.width = w; }
+    public void setHeight(int h) { this.height = h; }
+    public int  area()           { return width * height; }
+}
+
+// Unwritten promise: setting the width does NOT change the height.
+// Every caller relies on it. That promise is the invariant.` } },
+
+  { title: 'Then you run it', tone: 'bad',
+    caption: 'Square must keep both sides equal — so it breaks the invariant.',
+    bullets: [
+      '<code>setHeight(4)</code> also resets the width to 4.',
+      'The area comes out as 16, not 20, and the assertion fails.',
+      'Nothing about the signatures changed, so the compiler had nothing to warn about.'
+    ],
+    nodes: [
+      n('client', 30, 34, 320, 92, { s: 'break', l: 'client code (written for Rectangle)', sub: 'r.setWidth(5); r.setHeight(4);<br>expects area() == 20' }),
+      n('rect', 95, 190, 250, 62, { l: 'Rectangle', sub: 'width, height — independent' }),
+      n('square', 95, 310, 250, 62, { s: 'break', l: 'Square', sub: 'setWidth also changes height' }),
+      n('s1', 440, 150, 330, 46, { t: 'note', s: 'break', l: 'setWidth(5) → width 5, height 5' }),
+      n('s2', 440, 208, 330, 46, { t: 'note', s: 'break', l: 'setHeight(4) → width 4, height 4' }),
+      n('s3', 440, 276, 330, 62, { t: 'note', s: 'break', l: 'area() = 16, not 20<br>the assertion fails' })
+    ],
+    edges: [e('client', 'square', { s: 'break', label: 'passed a Square' }),
+            e('square', 's1', { s: 'break' })],
+    code: { file: 'Square.java + the failing call', tone: 'bad', note: 'compiles, then fails at runtime', marks: { bad: [3, 4, 12] }, src:
+`class Square extends Rectangle {
+    // a square must stay square, so both sides move together
+    @Override public void setWidth(int w)  { width = w; height = w; }
+    @Override public void setHeight(int h) { width = h; height = h; }
+}
+
+void resizeAndCheck(Rectangle r) {
+    r.setWidth(5);
+    r.setHeight(4);
+    if (r.area() != 20) throw new AssertionError("was " + r.area());
+}
+
+resizeAndCheck(new Square());   // AssertionError: was 16` } },
+
+  { title: 'The damage spreads', tone: 'bad',
+    caption: 'The tempting fix is to teach every caller about Square. That is worse.',
+    bullets: [
+      'An <code>instanceof</code> check makes this one call site pass — and every other caller still broken.',
+      'Adding a third shape now means editing every caller that has such a check.',
+      'You have destroyed <a href="ocp.html">OCP</a> while trying to patch an LSP violation.'
+    ],
+    nodes: [
+      n('client', 30, 34, 320, 92, { s: 'break', l: 'client code (written for Rectangle)', sub: 'now needs to know about subclasses' }),
+      n('rect', 95, 190, 250, 62, { l: 'Rectangle' }),
+      n('square', 95, 310, 250, 62, { s: 'break', l: 'Square' }),
+      n('guard', 400, 34, 390, 92, { t: 'note', s: 'break', l: 'if (r instanceof Square) { … }<br>else { … }', sub: 'every caller now needs this' }),
+      n('c2', 440, 160, 340, 46, { t: 'note', s: 'break', l: 'caller 2 needs the same check' }),
+      n('c3', 440, 218, 340, 46, { t: 'note', s: 'break', l: 'caller 3 needs the same check' }),
+      n('c4', 440, 286, 340, 62, { t: 'note', s: 'break', l: 'add a third shape → edit them all<br>OCP is gone too' })
+    ],
+    edges: [e('client', 'guard', { s: 'break' }), e('square', 'rect', { k: 'impl' })],
+    code: { file: 'the patch that makes things worse', tone: 'bad', note: 'knowledge of the subclass leaks everywhere', marks: { bad: [2, 3, 4] }, src:
+`void resizeAndCheck(Rectangle r) {
+    if (r instanceof Square) {
+        // special case… and now every other caller needs one too
+        return;
+    }
+    r.setWidth(5);
+    r.setHeight(4);
+    if (r.area() != 20) throw new AssertionError();
+}
+
+// Rule of thumb: an instanceof check in a caller that holds an
+// abstract type is an LSP violation wearing a disguise.` } },
+
+  { title: 'Shrink the shared contract',
+    caption: 'Share only what both shapes can honestly promise.',
+    bullets: [
+      'The trouble came from the setters, so the shared type stops having any.',
+      '<code>Shape</code> promises one thing — <code>area()</code> — and both keep it.',
+      'Making the fields <code>final</code> removes the mutable state that caused the whole problem.'
+    ],
+    nodes: [
+      n('client', 30, 180, 260, 84, { l: 'client (written for Shape)', sub: 'total += shape.area();' }),
+      n('face', 340, 40, 240, 76, { t: 'iface', tag: 'interface', l: 'Shape', sub: 'area()' }),
+      n('rect', 330, 250, 220, 68, { l: 'Rectangle', sub: 'final int width, height' }),
+      n('square', 590, 250, 200, 68, { l: 'Square', sub: 'final int side' })
+    ],
+    edges: [e('client', 'face', { label: 'uses' }),
+            e('rect', 'face', { k: 'impl' }), e('square', 'face', { k: 'impl' })],
+    code: { file: 'Shape.java', note: 'nothing left to break', src:
+`public interface Shape {
+    int area();
+}
+
+public class Rectangle implements Shape {
+    private final int width, height;
+    public int area() { return width * height; }
+}
+
+public class Square implements Shape {
+    private final int side;
+    public int area() { return side * side; }
+}` } },
+
+  { title: 'Substitution is safe again', tone: 'good',
+    caption: 'Any Shape can be passed anywhere, and new shapes cost nothing.',
+    bullets: [
+      'No <code>instanceof</code>, no special cases, no runtime surprises.',
+      'One test suite written against <code>Shape</code> passes for every implementation.',
+      'Adding <code>Circle</code> is a new file — LSP holding is exactly what makes <a href="ocp.html">OCP</a> real.'
+    ],
+    nodes: [
+      n('client', 30, 180, 260, 84, { s: 'good', l: 'client (written for Shape)', sub: 'works with all of them,<br>unchanged' }),
+      n('face', 340, 40, 240, 76, { t: 'iface', tag: 'interface', l: 'Shape', sub: 'area()' }),
+      n('rect', 330, 250, 220, 68, { s: 'good', l: 'Rectangle', sub: 'keeps the promise' }),
+      n('square', 590, 250, 200, 68, { s: 'good', l: 'Square', sub: 'keeps the promise' }),
+      n('circle', 330, 348, 220, 62, { s: 'new', l: 'Circle', sub: 'added today, nothing edited' }),
+      n('test', 590, 348, 200, 62, { t: 'note', s: 'good', l: 'one test suite<br>passes for all three' })
+    ],
+    edges: [e('client', 'face', { s: 'good', label: 'uses' }),
+            e('rect', 'face', { k: 'impl' }), e('square', 'face', { k: 'impl' }), e('circle', 'face', { k: 'impl' })],
+    code: { file: 'ShapeContractTest.java', tone: 'good', note: 'the real LSP test', marks: { good: [4, 5, 6, 7] }, src:
+`// If one test suite passes for every implementation with no
+// special cases, LSP holds. If a test needs an "if" for one
+// subclass, it does not.
+@ParameterizedTest
+@MethodSource("allShapes")
+void areaIsNeverNegative(Shape shape) {
+    assertTrue(shape.area() >= 0);
+}
+
+static Stream<Shape> allShapes() {
+    return Stream.of(new Rectangle(5, 4), new Square(4), new Circle(3));
+}` } }
+
+,
+
+  { title: 'Real-world shape', tone: 'good',
+    caption: 'The same idea as the pen from section 3.',
+    bullets: [
+      'A pen makes one promise: it writes on paper. A decorative pen fits the shape and breaks the promise.',
+      'The clerk then has to remember “except the decorative ones” — that is your <code>instanceof</code>.',
+      'The fix is not a better check. It is to stop calling that object a pen.'
+    ],
+    nodes: [
+      n('bad', 50, 150, 320, 170, { t: 'real', s: 'break', em: '🖊️', l: '“Pen” with no ink',
+        sub: 'shaped like a pen, sold as a pen<br>the signing process breaks on it' }),
+      n('p1', 500, 40, 270, 100, { t: 'real', s: 'good', em: '✒️', l: 'Fountain pen',
+        sub: 'writes on paper —<br>hand it over safely' }),
+      n('p2', 500, 170, 270, 100, { t: 'real', s: 'good', em: '🖋️', l: 'Ballpoint pen',
+        sub: 'writes on paper —<br>hand it over safely' }),
+      n('p3', 500, 300, 270, 100, { t: 'real', s: 'good', em: '🖍️', l: 'Gel pen',
+        sub: 'writes on paper —<br>hand it over safely' })
+    ],
+    edges: [e('bad', 'p1', { s: 'good' }), e('bad', 'p2', { s: 'good' }), e('bad', 'p3', { s: 'good' })],
+    code: { file: 'the same idea, in two vocabularies', tone: 'good', note: 'pen → code', src:
+`//  "it writes on paper"    ->  the contract of the parent type
+//  the decorative pen      ->  Square extends Rectangle
+//  "except the decorative" ->  if (r instanceof Square)
+//
+//  "Can I hand any pen to a customer signing a receipt?"
+//        ==
+//  "Can I pass any subtype into code written for the parent?"
+//
+//  If the answer needs the word "except", the inheritance is wrong.` } }
+
+  ]
+});
+})();
+</script>
+
+<script>
+initQuiz({
+  mount: '#quiz',
+  reviewMount: '#quiz-review',
+  questions: [
+    {
+      level: 'Basic',
+      q: 'Which statement best describes the Liskov Substitution Principle?',
+      options: [
+        'A subclass must have the same number of methods as its parent.',
+        'Objects of a subtype must be usable anywhere the parent type is expected, without breaking correctness.',
+        'A class should never be extended.',
+        'Every class must implement at least one interface.'
+      ],
+      answer: 1,
+      why: 'LSP is about safe substitution: code written for the parent must keep working when a child is passed in. It says nothing about method counts, and it does not forbid inheritance — it defines when inheritance is honest.',
+      review: { label: 'LSP → What Is It?', href: '#what-is-it' }
+    },
+    {
+      level: 'Basic',
+      q: 'In LSP terms, what does "contract" mean?',
+      options: [
+        'The method signatures the compiler checks.',
+        'The licence attached to the source code.',
+        'The promises about behaviour: accepted inputs, returned values, exceptions and what stays true about the object.',
+        'The list of interfaces a class implements.'
+      ],
+      answer: 2,
+      why: 'The compiler checks signatures, and matching signatures is not enough. The contract is behavioural, which is exactly why LSP violations compile cleanly and fail at runtime.',
+      review: { label: 'LSP → What Is It?', href: '#what-is-it' }
+    },
+    {
+      level: 'Concept',
+      q: 'A parent method accepts any positive amount. A subclass overrides it and rejects anything below 100. Which LSP rule is broken?',
+      options: [
+        'Preconditions were strengthened — the child demands more than the parent.',
+        'Postconditions were weakened — the child returns less.',
+        'An invariant was broken.',
+        'No rule is broken; validation is always allowed.'
+      ],
+      answer: 0,
+      why: 'A precondition is what must be true before the call. Existing callers were told "any positive amount works", so they pass 50 and now get an exception. A subclass may accept more, never less.',
+      review: { label: 'LSP → Core Concept', href: '#core' }
+    },
+    {
+      level: 'Concept',
+      q: 'A parent method guarantees it returns a non-null list. A subclass returns null when there are no results. Which LSP rule is broken?',
+      options: [
+        'Preconditions were strengthened.',
+        'Postconditions were weakened — the child delivers less than promised.',
+        'Nothing is broken, since null means "empty".',
+        'The method signature changed.'
+      ],
+      answer: 1,
+      why: 'A postcondition is what the method guarantees after it returns. Callers relied on "never null" and therefore did not check, so the subclass hands them a NullPointerException. The signature is identical, which is why the compiler stays silent.',
+      review: { label: 'LSP → Core Concept', href: '#core' }
+    },
+    {
+      level: 'Code',
+      q: 'Why does this code fail when a Square is passed in?',
+      code: '<span class="k">class</span> <span class="t">Square</span> <span class="k">extends</span> <span class="t">Rectangle</span> {\n    <span class="k">public void</span> setWidth(<span class="k">int</span> w)  { width = w; height = w; }\n    <span class="k">public void</span> setHeight(<span class="k">int</span> h) { width = h; height = h; }\n}\n\n<span class="k">void</span> resizeAndCheck(<span class="t">Rectangle</span> r) {\n    r.setWidth(<span class="t">5</span>);\n    r.setHeight(<span class="t">4</span>);\n    <span class="k">if</span> (r.area() != <span class="t">20</span>) <span class="k">throw new</span> <span class="t">AssertionError</span>();\n}',
+      options: [
+        'Square does not override area(), so it returns 0.',
+        'Square breaks Rectangle\'s invariant that width and height change independently, so the area is 16.',
+        'The method should have taken a Square parameter.',
+        'Java does not allow overriding setters.'
+      ],
+      answer: 1,
+      why: 'setHeight(4) also resets the width to 4, so the area becomes 16 instead of 20. Rectangle never wrote that promise down, but every caller relies on it — that unwritten rule is the invariant LSP protects.',
+      review: { label: 'LSP → Bad Design', href: '#bad-design' }
+    },
+    {
+      level: 'Concept',
+      q: 'A square really is a rectangle in mathematics. Why is Square extends Rectangle still wrong in code?',
+      options: [
+        'Because Java does not support geometric inheritance.',
+        'Because in code "is-a" means "can safely replace", and a mutable square cannot replace a mutable rectangle.',
+        'Because Rectangle should be an interface.',
+        'Because Square has fewer fields than Rectangle.'
+      ],
+      answer: 1,
+      why: 'Real-world taxonomy and code subtyping are different tests. Code subtyping asks whether the child can honour every promise the parent made to its callers, and independent width/height is a promise the square cannot keep.',
+      review: { label: 'LSP → Real-Life Analogy', href: '#analogy' }
+    },
+    {
+      level: 'Code',
+      q: 'What is the design problem with Penguin here?',
+      code: '<span class="k">class</span> <span class="t">Bird</span> {\n    <span class="k">void</span> fly() { <span class="c">/* take off */</span> }\n}\n\n<span class="k">class</span> <span class="t">Penguin</span> <span class="k">extends</span> <span class="t">Bird</span> {\n    <span class="k">void</span> fly() {\n        <span class="k">throw new</span> <span class="t">UnsupportedOperationException</span>();\n    }\n}',
+      options: [
+        'Penguin should also override a swim() method.',
+        'Bird should be abstract, which alone would fix the problem.',
+        'Any existing loop calling bird.fly() now crashes, because Penguin cannot keep Bird\'s promise.',
+        'Nothing — throwing an exception is a valid way to say a method is not supported.'
+      ],
+      answer: 2,
+      why: 'The type says every Bird can fly, so callers written long before Penguin existed call fly() without checking. Making Bird abstract does not help, because the promise fly() would still be inherited. The real fix is to move fly() to a separate Flyable interface.',
+      review: { label: 'LSP → Simple Example', href: '#simple-example' }
+    },
+    {
+      level: 'Practical',
+      q: 'You find instanceof checks scattered through code that holds an abstract type. What does this most likely indicate?',
+      options: [
+        'Good defensive programming.',
+        'A performance optimisation.',
+        'An LSP violation — callers are protecting themselves from a subclass that misbehaves.',
+        'That the abstract type should be renamed.'
+      ],
+      answer: 2,
+      why: 'If substitution were safe, the caller would not need to know which subtype it holds. Those checks also break OCP, because adding another subclass means editing every caller that has one.',
+      review: { label: 'LSP → Why Does It Exist?', href: '#why' }
+    },
+    {
+      level: 'Practical',
+      q: 'Which of these is a genuine LSP violation inside the Java standard library?',
+      options: [
+        'Arrays.asList("a","b").add("c") throwing UnsupportedOperationException.',
+        'HashMap allowing a null key.',
+        'String being immutable.',
+        'ArrayList growing its internal array when full.'
+      ],
+      answer: 0,
+      why: 'List declares add(), so code holding a List reasonably expects to be able to add. The fixed-size list from Arrays.asList cannot, and neither can List.of or unmodifiableList. The other three are ordinary design decisions, not broken promises.',
+      review: { label: 'LSP → Real-World Usage', href: '#real-world' }
+    },
+    {
+      level: 'Concept',
+      q: 'Does LSP apply only to classes that use "extends"?',
+      options: [
+        'Yes, it is purely about class inheritance.',
+        'No — it applies to any subtype relationship, including implementations of an interface.',
+        'Yes, because interfaces have no behaviour to break.',
+        'No, it applies only to abstract classes.'
+      ],
+      answer: 1,
+      why: 'Every implementation of an interface is a subtype of it, and they all must behave consistently. An interface has no code, but it does have a contract — for example "save() must persist the record and never return null".',
+      review: { label: 'LSP → Common Misconceptions', href: '#misconceptions' }
+    },
+    {
+      level: 'Concept',
+      q: 'Can a subclass ever change behaviour without violating LSP?',
+      options: [
+        'No, a subclass must behave identically to its parent.',
+        'Yes — it may implement the promise differently, as long as it still keeps the promise.',
+        'Only if it is in the same package.',
+        'Only if the parent method is abstract.'
+      ],
+      answer: 1,
+      why: 'Different behaviour is the whole point of polymorphism. Circle.area() and Square.area() compute completely differently and both honour the contract "return the area". LSP only forbids breaking the promise, not varying the implementation.',
+      review: { label: 'LSP → Common Misconceptions', href: '#misconceptions' }
+    },
+    {
+      level: 'Scenario',
+      q: 'A ReadOnlyFile class extends File and overrides write() to do nothing at all, so it never throws. Is this better than throwing an exception?',
+      options: [
+        'Yes, because no exception means no crash.',
+        'Yes, because silent failure is always safer.',
+        'No — it turns a loud failure into silent data loss, and the promise "write() persists the data" is still broken.',
+        'No, but only because the method should return a boolean.'
+      ],
+      answer: 2,
+      why: 'The caller believes the data was written and moves on. An empty override hides the violation instead of fixing it; the honest fix is a type that does not declare write() at all.',
+      review: { label: 'LSP → Common Mistakes', href: '#mistakes' }
+    },
+    {
+      level: 'Practical',
+      q: 'Why does making a type immutable remove many LSP problems?',
+      options: [
+        'Because immutable objects are faster.',
+        'Because most violations come from mutable state and setters inherited through a hierarchy; with no setters there are far fewer promises to break.',
+        'Because immutable classes cannot be extended in Java.',
+        'Because the compiler checks invariants on final fields.'
+      ],
+      answer: 1,
+      why: 'The Rectangle/Square failure exists only because of setters that let width and height drift apart. If both values are fixed at construction, the invariant cannot be violated later. Immutability is a design choice, not a speed feature, and final fields are not behaviour-checked by the compiler.',
+      review: { label: 'LSP → Improved Design', href: '#improved-design' }
+    },
+    {
+      level: 'Scenario',
+      q: 'A subclass cannot implement three of the eight methods in its parent interface, so it throws on those three. What is the best fix?',
+      options: [
+        'Document the exceptions in the Javadoc and leave the code as is.',
+        'Split the oversized interface into smaller ones, so each class implements only what it can genuinely honour.',
+        'Make the caller catch UnsupportedOperationException.',
+        'Return default values such as null or 0 from those three methods.'
+      ],
+      answer: 1,
+      why: 'A class forced to implement methods it cannot support is a sign the interface is too large — that is the Interface Segregation Principle, and it is the usual cure for this kind of LSP break. Documenting or catching just spreads knowledge of the broken type, and fake default values cause silent bugs.',
+      review: { label: 'LSP → Improved Design', href: '#improved-design' }
+    },
+    {
+      level: 'Interview',
+      q: 'How do LSP and OCP depend on each other?',
+      options: [
+        'They are unrelated.',
+        'OCP replaces LSP when interfaces are used.',
+        'OCP keeps the caller closed by having it depend on an abstraction; that only stays safe if every implementation is substitutable, which is what LSP guarantees.',
+        'LSP applies at compile time and OCP at runtime, so they never interact.'
+      ],
+      answer: 2,
+      why: 'A closed caller holds an interface reference and trusts whatever implementation it receives. If one implementation throws where others return a value, the untouched caller breaks — so the "closed" guarantee is only as strong as LSP compliance.',
+      review: { label: 'LSP → Deep Revision', href: '#deep-revision' }
+    },
+    {
+      level: 'Practical',
+      q: 'Which is the most reliable practical test for LSP compliance?',
+      options: [
+        'Check that the subclass compiles without warnings.',
+        'Check that the subclass has no extra fields.',
+        'Run one test suite written against the abstraction for every implementation; it must pass for all of them without special cases.',
+        'Check that the subclass overrides every parent method.'
+      ],
+      answer: 2,
+      why: 'A shared test suite tests the contract, not one implementation. If a test needs an if for one particular subclass, that subclass is not substitutable. Compiling cleanly proves only that the signatures match.',
+      review: { label: 'LSP → Deep Revision', href: '#deep-revision' }
+    },
+    {
+      level: 'Interview',
+      q: 'A developer wants a class\'s fields and helper methods, so they extend it. What is the design advice?',
+      options: [
+        'That is exactly what inheritance is for.',
+        'Extending is fine as long as no method is overridden.',
+        'Use composition — hold an instance as a field — because extends also inherits the parent\'s contract and its callers\' expectations.',
+        'Copy the parent\'s code into the new class instead.'
+      ],
+      answer: 2,
+      why: 'extends declares "my object can be used wherever the parent is used", which is a behavioural commitment far bigger than code reuse. Composition gives you the code without the promise. Copying the code creates duplication instead.',
+      review: { label: 'LSP → Common Mistakes', href: '#mistakes' }
+    },
+    {
+      level: 'Code',
+      q: 'A parent method is documented as "returns results sorted ascending". Which override is an LSP violation?',
+      fixedOrder: true,
+      code: '<span class="c">// A</span>  <span class="k">return</span> sortedAscending(results);\n<span class="c">// B</span>  <span class="k">return</span> sortedAscending(filterExpired(results));\n<span class="c">// C</span>  <span class="k">return</span> results;                <span class="c">// unsorted, in insertion order</span>\n<span class="c">// D</span>  <span class="k">return</span> sortedAscending(cache.getOrLoad());',
+      options: [
+        'A',
+        'B',
+        'C',
+        'D'
+      ],
+      answer: 2,
+      why: 'C drops the sorting guarantee, so callers that rely on order silently get wrong behaviour. B and D change how the results are obtained but still return them sorted, which is a legitimate difference in implementation.',
+      review: { label: 'LSP → Core Concept', href: '#core' }
+    },
+    {
+      level: 'Scenario',
+      q: 'Your tests use an in-memory implementation of OrderRepository. In production the JPA implementation throws on duplicate IDs, but the in-memory one silently overwrites. What is the consequence?',
+      options: [
+        'None — test doubles are allowed to behave differently.',
+        'The two implementations are not substitutable, so passing tests do not prove production correctness.',
+        'The JPA implementation is wrong and should also overwrite.',
+        'The interface should be deleted and tests should use JPA directly.'
+      ],
+      answer: 1,
+      why: 'A fake that does not honour the same contract is itself an LSP violation, and it is a common reason a green test suite still ships a bug. The fix is to make the fake behave like the real thing on the contract, not to abandon the abstraction.',
+      review: { label: 'LSP → Real-World Usage', href: '#real-world' }
+    },
+    {
+      level: 'Interview',
+      q: 'Which single question best decides whether "extends" is appropriate?',
+      options: [
+        '"Does the child share fields with the parent?"',
+        '"Is the child a kind of the parent in everyday language?"',
+        '"Can the child keep every promise the parent makes, with no exceptions and no extra conditions?"',
+        '"Will the child override at least one method?"'
+      ],
+      answer: 2,
+      why: 'That is the substitution test stated as a question, and if your answer contains the word "except", the answer is no. Shared fields point to composition, and everyday language is exactly the trap behind penguins and squares.',
+      review: { label: 'LSP → Improved Design', href: '#improved-design' }
+    }
+  ]
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interface Segregation Principle (ISP) — my-notes</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <button class="icon-btn" id="menu-toggle" type="button" aria-label="Toggle menu">☰</button>
+  <a class="brand" href="../index.html">my<span>-notes</span></a>
+  <span class="crumb">SOLID &rsaquo; Interface Segregation Principle</span>
+  <span class="spacer"></span>
+  <button class="icon-btn" id="theme-toggle" type="button">☾ Dark</button>
+</header>
+
+<div class="layout">
+<nav class="sidebar">
+  <h4>SOLID</h4>
+  <ul>
+    <li><a href="index.html">Overview &amp; Combined Test</a></li>
+    <li><a href="srp.html">S — Single Responsibility</a></li>
+    <li><a href="ocp.html">O — Open/Closed</a></li>
+    <li><a href="lsp.html">L — Liskov Substitution</a></li>
+    <li><a href="isp.html" class="current">I — Interface Segregation</a></li>
+    <li><a href="dip.html">D — Dependency Inversion</a></li>
+  </ul>
+
+  <h4>On this page</h4>
+  <ul class="toc">
+    <li><a href="#what-is-it">1. What Is It?</a></li>
+    <li><a href="#simple-words">2. In Very Simple Words</a></li>
+    <li><a href="#analogy">3. Real-Life Analogy</a></li>
+    <li><a href="#why">4. Why Does It Exist?</a></li>
+    <li><a href="#core">5. Core Concept</a></li>
+    <li><a href="#diagram">6. Transition Diagram</a></li>
+    <li><a href="#walkthrough" class="sub">↳ Visual Walkthrough</a></li>
+    <li><a href="#simple-example">7. Simple Example</a></li>
+    <li><a href="#java-example">8. Java Example</a></li>
+    <li><a href="#bad-design">9. Bad Design</a></li>
+    <li><a href="#improved-design">10. Improved Design</a></li>
+    <li><a href="#transition">11. How the Design Changed</a></li>
+    <li><a href="#real-world">12. Real-World Usage</a></li>
+    <li><a href="#mistakes">13. Common Mistakes</a></li>
+    <li><a href="#misconceptions">14. Common Misconceptions</a></li>
+    <li><a href="#interview-questions">15. Interview Questions</a></li>
+    <li><a href="#interview-answer">16. Interview Answer</a></li>
+    <li><a href="#quick-revision">17. Quick Revision</a></li>
+    <li><a href="#deep-revision">18. Deep Revision</a></li>
+    <li><a href="#related">19. Related Topics</a></li>
+    <li><a href="#test">20. Knowledge Test</a></li>
+    <li><a href="#review">21. Test Review</a></li>
+  </ul>
+</nav>
+
+<main class="content">
+
+<h1>Interface Segregation Principle</h1>
+<p class="lede">The “I” in SOLID. Small, focused interfaces beat one big interface that tries to cover everything.</p>
+
+<div class="canonical">
+  <span class="note-title">Canonical meaning — use this definition everywhere</span>
+  <p>No class should be forced to depend on methods it does not use. Prefer <b>several small, focused interfaces</b> over one large general-purpose interface.</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="what-is-it"><span class="section-num">1.</span> What Is It?</h2>
+
+<p>The Interface Segregation Principle (ISP) is about the size of the contracts you make classes sign.</p>
+
+<div class="term">
+  <p><b>Interface</b> means a list of methods a class promises to provide. It is a contract: “anything of this type can do all of these things”.</p>
+</div>
+
+<div class="term">
+  <p><b>Fat interface</b> (also called a polluted interface) means an interface with many unrelated methods, where most implementations only genuinely need a few of them.</p>
+</div>
+
+<div class="term">
+  <p><b>Segregation</b> here simply means <b>separation</b> — breaking one big contract into several smaller ones.</p>
+</div>
+
+<p>ISP says: if a class must implement methods that make no sense for it, the interface is too big. Split it, so each class signs only the contract it can actually honour.</p>
+
+<!-- ===================================================== -->
+<h2 id="simple-words"><span class="section-num">2.</span> In Very Simple Words</h2>
+
+<p>Don’t force a class to implement methods it doesn’t need.</p>
+
+<p>When you do, the class ends up full of empty methods, or methods that throw <code>UnsupportedOperationException</code>, or methods that return <code>null</code> just to satisfy the compiler. That code is not just ugly — it is dangerous, because a caller holding the interface reasonably expects all those methods to work.</p>
+
+<div class="note">
+  <span class="note-title">The smell to look for</span>
+  <p>An implementation where several methods are empty, throw, or say <code>// not applicable</code>. That is the interface telling you it is too big.</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="analogy"><span class="section-num">3.</span> Real-Life Analogy</h2>
+
+<p>A company writes one employment contract that every worker must sign. It says: <i>every employee must work eight hours, take a lunch break, and attend the annual health check-up</i>.</p>
+
+<p>That works fine for people. Then the company buys a robot for the assembly line.</p>
+
+<p>The robot can work. It cannot eat lunch, and it cannot attend a health check-up. But the contract is one document, so the robot must “sign” all of it. Somebody writes “not applicable” next to two clauses.</p>
+
+<p>Now the problem: the payroll system was built against that contract. It confidently calls “take lunch break” for every employee, because the contract said everyone does that. When it reaches the robot, the process breaks.</p>
+
+<p><b>Connect it to code.</b> One big contract forced a class to promise things it cannot do, and the code that trusted the contract broke. The fix is not to add a check for robots. The fix is to split the contract: a <i>Workable</i> contract for the work clause, and an <i>Eatable</i> contract for the lunch clause. People sign both. Robots sign one. Nobody signs a clause they cannot honour.</p>
+
+<!-- ===================================================== -->
+<h2 id="why"><span class="section-num">4.</span> Why Does It Exist?</h2>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Problem</th><th>What it feels like in real work</th></tr>
+  <tr>
+    <td>Fake implementations</td>
+    <td>Classes full of empty methods and <code>throw new UnsupportedOperationException()</code>, which crash at runtime for callers who trusted the type.</td>
+  </tr>
+  <tr>
+    <td>It breaks <a href="lsp.html">LSP</a></td>
+    <td>An implementation that throws for half the interface is not safely substitutable. A fat interface is one of the main <i>causes</i> of LSP violations.</td>
+  </tr>
+  <tr>
+    <td>Unnecessary coupling</td>
+    <td>Add one method to the interface, and every implementation must change — even the ten that will never use it.</td>
+  </tr>
+  <tr>
+    <td>Painful testing</td>
+    <td>To test one method, your fake must still implement the other nineteen.</td>
+  </tr>
+  <tr>
+    <td>Misleading types</td>
+    <td>A method parameter of a 20-method type tells the reader nothing about what the method actually needs.</td>
+  </tr>
+</table>
+</div>
+
+<p>ISP’s real payoff: <b>the type tells the truth about what is required.</b> If a method takes a <code>Printer</code>, you know it only prints.</p>
+
+<!-- ===================================================== -->
+<h2 id="core"><span class="section-num">5.</span> Core Concept</h2>
+
+<h3>Design interfaces for the client, not for the implementation</h3>
+
+<p>The usual mistake is to design an interface by listing everything the biggest implementation can do. ISP says to go the other way: look at what each <b>caller</b> actually needs, and make an interface for that need.</p>
+
+<div class="term">
+  <p><b>Role interface</b> means a small interface that describes one role an object can play — <code>Printable</code>, <code>Comparable</code>, <code>Closeable</code>. A single class can play several roles by implementing several of them.</p>
+</div>
+
+<p>A class implementing five small interfaces is completely normal and healthy. Each caller then depends only on the slice it needs.</p>
+
+<h3>ISP is SRP applied to interfaces</h3>
+<p><a href="srp.html">SRP</a> asks a class to have one reason to change. ISP asks an interface to serve one purpose. They are the same instinct at two different levels — which is also why they are often confused.</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th></th><th>SRP</th><th>ISP</th></tr>
+  <tr><td>Applies to</td><td>A class (the implementation)</td><td>An interface (the contract)</td></tr>
+  <tr><td>Question it asks</td><td>“How many reasons does this class have to change?”</td><td>“Is any implementer forced to provide methods it does not need?”</td></tr>
+  <tr><td>Symptom</td><td>Unrelated jobs in one file</td><td>Empty or throwing method bodies</td></tr>
+</table>
+</div>
+
+<h3>How small is small enough?</h3>
+<div class="note warn">
+  <span class="note-title">Important nuance</span>
+  <p>ISP does <b>not</b> say “one method per interface”. It says no client should be forced to depend on methods it does not use. An interface with six methods is fine if every implementation genuinely needs all six. <code>List</code> has many methods and that is not the problem — the problem is only the implementations that cannot honour <code>add()</code>.</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="diagram"><span class="section-num">6.</span> Transition Diagram</h2>
+
+<figure class="diagram">
+<svg viewBox="0 0 840 400" role="img" aria-label="Diagram showing a fat Machine interface split into Printer, Scanner and Stapler role interfaces">
+  <defs>
+    <marker id="arrIspOpen" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <path d="M 1 1 L 11 6 L 1 11" class="d-line" fill="none"/>
+    </marker>
+    <marker id="arrIsp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" class="d-arrow"/>
+    </marker>
+  </defs>
+
+  <!-- BEFORE -->
+  <text x="170" y="20" class="d-title" text-anchor="middle">BEFORE — one fat interface</text>
+
+  <rect x="45" y="40" width="250" height="122" rx="10" class="d-box-bad"/>
+  <text x="170" y="62" class="d-title" text-anchor="middle">«interface» Machine</text>
+  <line x1="45" y1="72" x2="295" y2="72" class="d-line"/>
+  <text x="62" y="94"  class="d-mono">print(doc)</text>
+  <text x="62" y="114" class="d-mono">scan(doc)</text>
+  <text x="62" y="134" class="d-mono">fax(doc)</text>
+  <text x="62" y="154" class="d-mono">staple(doc)</text>
+
+  <path d="M 95 250 L 95 200 L 140 200 L 140 166" class="d-line-dash" marker-end="url(#arrIspOpen)"/>
+  <path d="M 245 250 L 245 200 L 200 200 L 200 166" class="d-line-dash" marker-end="url(#arrIspOpen)"/>
+
+  <rect x="30" y="252" width="130" height="44" rx="8" class="d-box"/>
+  <text x="95" y="271" class="d-title" text-anchor="middle">AllInOne</text>
+  <text x="95" y="288" class="d-muted" text-anchor="middle">uses all four</text>
+
+  <rect x="180" y="252" width="130" height="44" rx="8" class="d-box-bad"/>
+  <text x="245" y="271" class="d-title" text-anchor="middle">SimplePrinter</text>
+  <text x="245" y="288" class="d-muted" text-anchor="middle">can only print</text>
+
+  <text x="245" y="322" class="d-label-bad" text-anchor="middle">scan/fax/staple → throw</text>
+  <text x="170" y="346" class="d-muted" text-anchor="middle">callers holding a Machine crash</text>
+  <text x="170" y="366" class="d-muted" text-anchor="middle">on a SimplePrinter</text>
+
+  <!-- ARROW -->
+  <path d="M 340 168 L 400 168" class="d-line" marker-end="url(#arrIsp)"/>
+  <text x="370" y="157" class="d-text" text-anchor="middle">split by</text>
+  <text x="370" y="196" class="d-text" text-anchor="middle">role</text>
+
+  <!-- AFTER -->
+  <text x="640" y="20" class="d-title" text-anchor="middle">AFTER — three role interfaces</text>
+
+  <rect x="440" y="42" width="130" height="42" rx="8" class="d-box-acc"/>
+  <text x="505" y="60" class="d-title" text-anchor="middle">«interface»</text>
+  <text x="505" y="77" class="d-title" text-anchor="middle">Printer</text>
+
+  <rect x="590" y="42" width="110" height="42" rx="8" class="d-box-acc"/>
+  <text x="645" y="60" class="d-title" text-anchor="middle">«interface»</text>
+  <text x="645" y="77" class="d-title" text-anchor="middle">Scanner</text>
+
+  <rect x="715" y="42" width="110" height="42" rx="8" class="d-box-acc"/>
+  <text x="770" y="60" class="d-title" text-anchor="middle">«interface»</text>
+  <text x="770" y="77" class="d-title" text-anchor="middle">Stapler</text>
+
+  <!-- implements -->
+  <path d="M 505 250 L 505 88" class="d-line-dash" marker-end="url(#arrIspOpen)"/>
+  <path d="M 640 250 L 640 215 L 522 215 L 522 88" class="d-line-dash" marker-end="url(#arrIspOpen)"/>
+  <path d="M 690 250 L 690 180 L 645 180 L 645 88" class="d-line-dash" marker-end="url(#arrIspOpen)"/>
+  <path d="M 770 250 L 770 88" class="d-line-dash" marker-end="url(#arrIspOpen)"/>
+
+  <rect x="430" y="252" width="150" height="44" rx="8" class="d-box-good"/>
+  <text x="505" y="271" class="d-title" text-anchor="middle">SimplePrinter</text>
+  <text x="505" y="288" class="d-muted" text-anchor="middle">signs one contract</text>
+
+  <rect x="620" y="252" width="190" height="44" rx="8" class="d-box-good"/>
+  <text x="715" y="271" class="d-title" text-anchor="middle">AllInOneMachine</text>
+  <text x="715" y="288" class="d-muted" text-anchor="middle">signs all three</text>
+
+  <text x="640" y="326" class="d-label-good" text-anchor="middle">no empty methods, nothing throws</text>
+  <text x="640" y="350" class="d-muted" text-anchor="middle">a method taking a Printer needs only printing</text>
+</svg>
+<figcaption>The fat <code>Machine</code> interface forced <code>SimplePrinter</code> to promise three things it cannot do. Splitting by role means every class signs only what it can honour.</figcaption>
+</figure>
+
+<h3 id="walkthrough">Visual Walkthrough — step by step</h3>
+<p class="scene-hint">Watch one fat interface break apart into roles, and watch the fake methods disappear with it. Use <b>Next</b>, the dots, or the ← → arrow keys.</p>
+
+<div id="scene"></div>
+
+<!-- ===================================================== -->
+<h2 id="simple-example"><span class="section-num">7.</span> Simple Example</h2>
+
+<p>The employment contract from the analogy, in code:</p>
+
+<p class="code-label bad">Bad</p>
+<pre class="bad"><code><span class="k">interface</span> <span class="t">Worker</span> {
+    <span class="k">void</span> work();
+    <span class="k">void</span> eat();
+}
+
+<span class="k">class</span> <span class="t">HumanWorker</span> <span class="k">implements</span> <span class="t">Worker</span> {
+    <span class="k">public void</span> work() { <span class="c">/* works */</span> }
+    <span class="k">public void</span> eat()  { <span class="c">/* lunch break */</span> }
+}
+
+<span class="k">class</span> <span class="t">RobotWorker</span> <span class="k">implements</span> <span class="t">Worker</span> {
+    <span class="k">public void</span> work() { <span class="c">/* works */</span> }
+    <span class="k">public void</span> eat()  {
+        <span class="k">throw new</span> <span class="t">UnsupportedOperationException</span>(<span class="s">"Robots don't eat"</span>);
+    }
+}</code></pre>
+
+<p class="code-label good">Good</p>
+<pre class="good"><code><span class="k">interface</span> <span class="t">Workable</span> { <span class="k">void</span> work(); }
+<span class="k">interface</span> <span class="t">Eatable</span>   { <span class="k">void</span> eat(); }
+
+<span class="k">class</span> <span class="t">HumanWorker</span> <span class="k">implements</span> <span class="t">Workable</span>, <span class="t">Eatable</span> {
+    <span class="k">public void</span> work() { <span class="c">/* works */</span> }
+    <span class="k">public void</span> eat()  { <span class="c">/* lunch break */</span> }
+}
+
+<span class="k">class</span> <span class="t">RobotWorker</span> <span class="k">implements</span> <span class="t">Workable</span> {
+    <span class="k">public void</span> work() { <span class="c">/* works */</span> }
+}</code></pre>
+
+<p>Now the shift scheduler takes <code>List&lt;Workable&gt;</code> and the canteen takes <code>List&lt;Eatable&gt;</code>. A robot simply cannot be passed to the canteen — the compiler stops it, instead of production.</p>
+
+<!-- ===================================================== -->
+<h2 id="java-example"><span class="section-num">8.</span> Java Example</h2>
+
+<p>A more realistic version: office machines.</p>
+
+<pre><code><span class="k">public interface</span> <span class="t">Machine</span> {
+    <span class="k">void</span> print(<span class="t">Document</span> d);
+    <span class="k">void</span> scan(<span class="t">Document</span> d);
+    <span class="k">void</span> fax(<span class="t">Document</span> d);
+    <span class="k">void</span> staple(<span class="t">Document</span> d);
+}</code></pre>
+
+<p>This looks reasonable — an all-in-one office machine really does all four. The trouble starts with the second implementation.</p>
+
+<!-- ===================================================== -->
+<h2 id="bad-design"><span class="section-num">9.</span> Bad Design</h2>
+
+<p class="code-label bad">Bad — a class forced to promise things it cannot do</p>
+<pre class="bad"><code><span class="k">public class</span> <span class="t">AllInOneMachine</span> <span class="k">implements</span> <span class="t">Machine</span> {
+    <span class="k">public void</span> print(<span class="t">Document</span> d)  { <span class="c">/* real */</span> }
+    <span class="k">public void</span> scan(<span class="t">Document</span> d)   { <span class="c">/* real */</span> }
+    <span class="k">public void</span> fax(<span class="t">Document</span> d)    { <span class="c">/* real */</span> }
+    <span class="k">public void</span> staple(<span class="t">Document</span> d) { <span class="c">/* real */</span> }
+}
+
+<span class="k">public class</span> <span class="t">SimplePrinter</span> <span class="k">implements</span> <span class="t">Machine</span> {
+
+    <span class="k">public void</span> print(<span class="t">Document</span> d) { <span class="c">/* real */</span> }
+
+    <span class="c">// forced by the interface — this machine has no scanner</span>
+    <span class="k">public void</span> scan(<span class="t">Document</span> d) {
+        <span class="k">throw new</span> <span class="t">UnsupportedOperationException</span>();
+    }
+
+    <span class="k">public void</span> fax(<span class="t">Document</span> d) {
+        <span class="k">throw new</span> <span class="t">UnsupportedOperationException</span>();
+    }
+
+    <span class="k">public void</span> staple(<span class="t">Document</span> d) {
+        <span class="c">// silently does nothing, which is arguably worse</span>
+    }
+}</code></pre>
+
+<h3>What actually goes wrong here</h3>
+<ul>
+  <li><b>The type lies.</b> A method declared as <code>void archive(Machine m)</code> looks like it can safely call <code>m.scan(...)</code>. For half the machines in the building, that call is a crash.</li>
+  <li><b>It drags <a href="lsp.html">LSP</a> down with it.</b> <code>SimplePrinter</code> is not substitutable for <code>Machine</code>, so callers start writing <code>instanceof</code> checks.</li>
+  <li><b>Silent bugs are worse than loud ones.</b> The empty <code>staple()</code> means the user’s document comes out unstapled and nobody is told.</li>
+  <li><b>Every change ripples.</b> Add <code>duplex(Document d)</code> to <code>Machine</code>, and all seven implementations must be edited, including the five that will just throw.</li>
+  <li><b>Tests get heavy.</b> A fake printer for a unit test must implement four methods even though the test only prints.</li>
+</ul>
+
+<!-- ===================================================== -->
+<h2 id="improved-design"><span class="section-num">10.</span> Improved Design</h2>
+
+<p class="code-label good">Good — one interface per role</p>
+<pre class="good"><code><span class="k">public interface</span> <span class="t">Printer</span>  { <span class="k">void</span> print(<span class="t">Document</span> d); }
+<span class="k">public interface</span> <span class="t">Scanner</span>  { <span class="k">void</span> scan(<span class="t">Document</span> d); }
+<span class="k">public interface</span> <span class="t">FaxMachine</span> { <span class="k">void</span> fax(<span class="t">Document</span> d); }
+<span class="k">public interface</span> <span class="t">Stapler</span>  { <span class="k">void</span> staple(<span class="t">Document</span> d); }
+
+<span class="c">// A class can play as many roles as it truly supports.</span>
+<span class="k">public class</span> <span class="t">AllInOneMachine</span> <span class="k">implements</span> <span class="t">Printer</span>, <span class="t">Scanner</span>, <span class="t">FaxMachine</span>, <span class="t">Stapler</span> {
+    <span class="k">public void</span> print(<span class="t">Document</span> d)  { <span class="c">/* real */</span> }
+    <span class="k">public void</span> scan(<span class="t">Document</span> d)   { <span class="c">/* real */</span> }
+    <span class="k">public void</span> fax(<span class="t">Document</span> d)    { <span class="c">/* real */</span> }
+    <span class="k">public void</span> staple(<span class="t">Document</span> d) { <span class="c">/* real */</span> }
+}
+
+<span class="c">// No empty methods. Nothing throws. Nothing lies.</span>
+<span class="k">public class</span> <span class="t">SimplePrinter</span> <span class="k">implements</span> <span class="t">Printer</span> {
+    <span class="k">public void</span> print(<span class="t">Document</span> d) { <span class="c">/* real */</span> }
+}</code></pre>
+
+<p>And now look at what happens to the code that uses them:</p>
+
+<pre class="good"><code><span class="c">// Before: takes a 4-method type, so the reader cannot tell what it needs.</span>
+<span class="k">void</span> printReport(<span class="t">Machine</span> machine) { machine.print(report); }
+
+<span class="c">// After: the signature itself documents the requirement.</span>
+<span class="k">void</span> printReport(<span class="t">Printer</span> printer) { printer.print(report); }</code></pre>
+
+<div class="note good">
+  <span class="note-title">Two benefits people miss</span>
+  <p><b>1. The parameter type became documentation.</b> <code>printReport(Printer)</code> tells you at a glance that nothing will be scanned or faxed.</p>
+  <p><b>2. Tests became trivial.</b> A test fake for <code>Printer</code> implements one method. A fake for <code>Machine</code> had to implement four.</p>
+</div>
+
+<h3>What if you genuinely need “a machine that prints and scans”?</h3>
+<pre class="good"><code><span class="c">// Combine the roles you need, where you need them.</span>
+<span class="k">void</span> copyDocument(<span class="t">Document</span> d, <span class="t">Printer</span> printer, <span class="t">Scanner</span> scanner) { ... }
+
+<span class="c">// Or declare a combined type when the pair really travels together.</span>
+<span class="k">public interface</span> <span class="t">Copier</span> <span class="k">extends</span> <span class="t">Printer</span>, <span class="t">Scanner</span> { }</code></pre>
+<p>Small interfaces can always be combined. A fat interface can never be taken apart by the caller.</p>
+
+<!-- ===================================================== -->
+<h2 id="transition"><span class="section-num">11.</span> How the Design Changed</h2>
+
+<div class="table-wrap">
+<table>
+  <tr><th></th><th>Before</th><th>After</th></tr>
+  <tr><td>Contract signed by <code>SimplePrinter</code></td><td>4 methods, 3 of them fake</td><td>1 method, all real</td></tr>
+  <tr><td>Calling <code>scan()</code> on a simple printer</td><td>Compiles, crashes at runtime</td><td>Does not compile</td></tr>
+  <tr><td>Meaning of a parameter type</td><td><code>Machine</code> — tells you nothing</td><td><code>Printer</code> — tells you exactly what is needed</td></tr>
+  <tr><td>Adding <code>duplex()</code></td><td>All 7 implementations must change</td><td>Only classes that support it</td></tr>
+  <tr><td>Writing a test fake</td><td>Implement 4 methods</td><td>Implement 1 method</td></tr>
+  <tr><td>Number of interfaces</td><td>1</td><td>4</td></tr>
+</table>
+</div>
+
+<p>The conceptual move: the interface stopped describing <b>what a device can do</b> and started describing <b>what a caller needs</b>. That is the whole principle in one sentence.</p>
+
+<!-- ===================================================== -->
+<h2 id="real-world"><span class="section-num">12.</span> Real-World Usage</h2>
+
+<ul>
+  <li><b>Java’s small interfaces.</b> <code>Runnable</code>, <code>Callable</code>, <code>Comparable</code>, <code>Closeable</code>, <code>Iterable</code> — one method each, and any class can implement several. That is ISP done properly, and it is why lambdas work with them.</li>
+  <li><b><code>Connection</code> in JDBC — a counter-example.</b> It has dozens of methods, and many drivers throw <code>SQLFeatureNotSupportedException</code> for the ones they do not support. That is exactly the fat-interface problem, visible in a library everyone uses.</li>
+  <li><b>Swing/AWT adapter classes.</b> <code>MouseListener</code> declares five methods, so <code>MouseAdapter</code> exists purely to give you empty bodies for the four you do not care about. <b>The existence of an adapter class is a strong hint that the interface is too fat.</b></li>
+  <li><b>Spring.</b> Small, targeted interfaces like <code>InitializingBean</code>, <code>DisposableBean</code> and <code>ApplicationContextAware</code> are separate on purpose — a bean implements only the hooks it needs.</li>
+  <li><b>Repository design.</b> Splitting <code>OrderRepository</code> into <code>OrderReader</code> and <code>OrderWriter</code> lets a read-only report service declare that it can only read. The type becomes a safety guarantee.</li>
+</ul>
+
+<!-- ===================================================== -->
+<h2 id="mistakes"><span class="section-num">13.</span> Common Mistakes</h2>
+
+<ol>
+  <li><b>Splitting into one-method interfaces on principle.</b> ISP does not say “one method each”. Methods that always travel together belong together — splitting them creates a swarm of types with no benefit.</li>
+  <li><b>Designing the interface from the implementation.</b> Listing everything the biggest class can do produces a fat interface by construction. Start from what the callers need.</li>
+  <li><b>An interface for every class.</b> <code>UserServiceImpl implements UserService</code>, with one implementation forever, is not ISP — it is ceremony.</li>
+  <li><b>Solving it with an adapter base class.</b> Providing empty default bodies hides the smell instead of removing it. The class still promises methods it does not implement.</li>
+  <li><b>Using <code>default</code> methods to silence the compiler.</b> A Java 8 <code>default</code> method that throws is the same violation, just moved into the interface.</li>
+  <li><b>Splitting an interface nobody complained about.</b> If every implementation uses every method, the interface is already correct, however many methods it has.</li>
+</ol>
+
+<!-- ===================================================== -->
+<h2 id="misconceptions"><span class="section-num">14.</span> Common Misconceptions</h2>
+
+<div class="table-wrap">
+<table>
+  <tr><th>People often think…</th><th>Actually…</th></tr>
+  <tr><td>“ISP means one method per interface.”</td><td>It means no implementation should be forced to provide methods it does not need. Six related methods in one interface are fine.</td></tr>
+  <tr><td>“ISP and SRP are the same.”</td><td>Same instinct, different target. SRP is about a class’s reasons to change; ISP is about what an interface forces on its implementers.</td></tr>
+  <tr><td>“Any interface with many methods violates ISP.”</td><td>Only if some implementer cannot honour part of it, or some caller depends on more than it uses.</td></tr>
+  <tr><td>“<code>default</code> methods solved this problem.”</td><td>They removed the compile error, not the broken promise. A default that throws is still a lie in the type.</td></tr>
+  <tr><td>“ISP is about implementations.”</td><td>It is about <i>clients</i> — no client should depend on methods it does not use. That is why role interfaces are named after what the caller needs.</td></tr>
+  <tr><td>“Many small interfaces make code harder to read.”</td><td>Small interfaces make method signatures more honest. <code>printReport(Printer)</code> says more than <code>printReport(Machine)</code>.</td></tr>
+</table>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="interview-questions"><span class="section-num">15.</span> Interview Questions</h2>
+
+<ol>
+  <li>What is the Interface Segregation Principle?</li>
+  <li>What is a “fat interface”, and how do you spot one?</li>
+  <li>How is ISP different from SRP?</li>
+  <li>Give an example of an ISP violation in the JDK.</li>
+  <li>Does ISP mean every interface should have exactly one method?</li>
+  <li>How does a fat interface cause LSP violations?</li>
+  <li>Do Java 8 <code>default</code> methods solve the fat-interface problem?</li>
+  <li>Why is <code>MouseAdapter</code> evidence of a design smell?</li>
+  <li>How does ISP make unit testing easier?</li>
+  <li>What are the downsides of splitting interfaces too far?</li>
+</ol>
+
+<!-- ===================================================== -->
+<h2 id="interview-answer"><span class="section-num">16.</span> Interview Answer</h2>
+
+<div class="note">
+  <span class="note-title">Say this</span>
+  <p>“ISP says no class should be forced to depend on methods it does not use. In practice, if I see an implementation with empty method bodies or methods throwing <code>UnsupportedOperationException</code>, that is the interface telling me it is too big.</p>
+  <p>The fix is to split it by role. A simple printer implements <code>Printer</code>; an all-in-one machine implements <code>Printer</code>, <code>Scanner</code> and <code>Fax</code>. Two things improve immediately: nothing lies about what it can do, so LSP holds; and method signatures become documentation — <code>printReport(Printer)</code> tells you far more than <code>printReport(Machine)</code>. Test fakes also get much smaller.</p>
+  <p>The nuance is that ISP is not ‘one method per interface’. If every implementation genuinely uses all six methods, the interface is the right size. And it is a client-side principle: I design the interface around what callers need, not around everything the biggest implementation happens to do.”</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="quick-revision"><span class="section-num">17.</span> Quick Revision</h2>
+
+<div class="note good">
+  <span class="note-title">30 seconds</span>
+  <p><b>ISP:</b> no class should be forced to implement methods it does not need.</p>
+  <p><b>Analogy:</b> one employment contract with a lunch-break clause, signed by a robot.</p>
+  <p><b>Smell:</b> empty method bodies, <code>UnsupportedOperationException</code>, adapter classes that exist only to supply blanks.</p>
+  <p><b>Fix:</b> split by role into small interfaces; a class implements as many as it truly supports.</p>
+  <p><b>Gain:</b> honest types, no runtime surprises, tiny test fakes, signatures that document themselves.</p>
+  <p><b>Not:</b> “one method per interface”. Methods that always travel together stay together.</p>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="deep-revision"><span class="section-num">18.</span> Deep Revision</h2>
+
+<h3>The definition, precisely</h3>
+<p>Clients should not be forced to depend on methods they do not use. Interfaces should be designed around the needs of the callers (roles), not around everything an implementation happens to provide.</p>
+
+<h3>Why it works</h3>
+<p>An interface is a promise made to every caller. The bigger the promise, the more implementations will be unable to keep all of it — and each unkept part becomes a runtime crash or a silent no-op. Smaller promises are promises everyone can keep, which is what makes the abstraction trustworthy.</p>
+
+<h3>The practical procedure</h3>
+<ol>
+  <li>Look at each implementation of the interface. Mark every method that is empty, throws, or returns a fake value.</li>
+  <li>Look at each caller. Note which methods it actually uses.</li>
+  <li>Group the methods by the callers that use them together. Each group is a role.</li>
+  <li>Create one interface per role, named after the role (<code>Printer</code>, <code>OrderReader</code>).</li>
+  <li>Let each class implement only the roles it can genuinely honour.</li>
+  <li>Change each caller’s parameter types to the smallest role that satisfies it.</li>
+</ol>
+
+<h3>When not to split</h3>
+<ul>
+  <li>Every implementation uses every method.</li>
+  <li>The methods always change together and are always used together.</li>
+  <li>The split would produce interfaces that are always implemented as a set anyway — you would just be adding names.</li>
+</ul>
+
+<h3>How it connects to the other principles</h3>
+<ul>
+  <li><b>SRP</b> is the same idea at the class level; ISP is SRP for contracts.</li>
+  <li><b>LSP</b> is the principle a fat interface usually breaks — this is the most important link to remember.</li>
+  <li><b>DIP</b> becomes much more useful with small interfaces: depending on a one-method abstraction is a genuinely light dependency.</li>
+</ul>
+
+<!-- ===================================================== -->
+<h2 id="related"><span class="section-num">19.</span> Related Topics</h2>
+<ul>
+  <li><a href="index.html">SOLID Overview</a> — how all five principles fit together</li>
+  <li><a href="srp.html">Single Responsibility Principle</a> — the same instinct, applied to classes</li>
+  <li><a href="lsp.html">Liskov Substitution Principle</a> — what fat interfaces usually break</li>
+  <li><a href="dip.html">Dependency Inversion Principle</a> — depend on small abstractions</li>
+</ul>
+
+<!-- ===================================================== -->
+<h2 id="test"><span class="section-num">20.</span> Knowledge Test</h2>
+<p>20 questions. Pick an answer, submit it, and you will see whether it was right along with the explanation. Your result and full review appear in <a href="#review">section 21</a> after you answer everything.</p>
+
+<div id="quiz" class="quiz"></div>
+
+<!-- ===================================================== -->
+<h2 id="review"><span class="section-num">21.</span> Test Review</h2>
+<p class="quiz-hint" data-quiz-placeholder>Your score and an answer-by-answer review will appear here once you have answered all 20 questions and pressed <b>Show Result</b>.</p>
+<div id="quiz-review"></div>
+
+<div class="pager">
+  <a class="prev" href="lsp.html"><span class="dir">Previous</span><span class="ttl">Liskov Substitution Principle</span></a>
+  <a class="next" href="dip.html"><span class="dir">Next</span><span class="ttl">Dependency Inversion Principle</span></a>
+</div>
+
+<p class="foot">my-notes · SOLID · Interface Segregation Principle</p>
+
+</main>
+</div>
+
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/scene.js"></script>
+<script src="../assets/js/quiz.js"></script>
+<script>
+/* ---- Visual walkthrough: one fat interface splits into roles ---- */
+(function () {
+var n = sceneNode, e = sceneEdge;
+
+initScene({
+  mount: '#scene',
+  width: 820,
+  height: 460,
+  steps: [
+
+  { title: 'One interface for every machine',
+    caption: 'Machine was designed by listing everything the biggest device can do.',
+    bullets: [
+      'That is the usual mistake: shaping the contract around the largest implementation.',
+      'For the all-in-one machine it fits perfectly.',
+      'The trouble starts with the second implementation.'
+    ],
+    nodes: [
+      n('i1', 280, 26, 270, 130, { t: 'iface', tag: 'interface', l: 'Machine', sub: 'print() · scan()<br>fax() · staple()' }),
+      n('all', 40, 260, 320, 68, { l: 'AllInOneMachine', sub: 'genuinely does all four' }),
+      n('simple', 460, 260, 320, 68, { l: 'SimplePrinter', sub: 'a cheap desk printer' })
+    ],
+    edges: [e('all', 'i1', { k: 'impl' }), e('simple', 'i1', { k: 'impl' })],
+    code: { file: 'Machine.java', note: 'four capabilities, one contract', src:
+`public interface Machine {
+    void print(Document d);
+    void scan(Document d);
+    void fax(Document d);
+    void staple(Document d);
+}
+
+// Reasonable-looking. Every office machine "is a machine".` } },
+
+  { title: 'The forced methods', tone: 'bad',
+    caption: 'SimplePrinter must promise three things it physically cannot do.',
+    bullets: [
+      'Two methods throw, and one silently does nothing — which is the more dangerous of the two.',
+      'A caller holding a <code>Machine</code> reasonably believes <code>scan()</code> works.',
+      'So the fat interface has just caused an <a href="lsp.html">LSP</a> violation as well.'
+    ],
+    nodes: [
+      n('caller', 30, 40, 200, 76, { s: 'break', l: 'archive(Machine m)', sub: 'calls m.scan(...)' }),
+      n('i1', 280, 26, 270, 130, { t: 'iface', s: 'break', tag: 'interface', l: 'Machine', sub: 'print() · scan()<br>fax() · staple()' }),
+      n('all', 40, 260, 320, 68, { l: 'AllInOneMachine', sub: 'genuinely does all four' }),
+      n('simple', 440, 250, 340, 68, { s: 'break', l: 'SimplePrinter', sub: 'can only print' }),
+      n('fake', 440, 336, 340, 92, { t: 'note', s: 'break', l: 'scan()   → throws<br>fax()    → throws<br>staple() → silently does nothing' })
+    ],
+    edges: [e('caller', 'i1', { s: 'break', label: 'trusts all four' }),
+            e('all', 'i1', { k: 'impl' }), e('simple', 'i1', { k: 'impl' })],
+    code: { file: 'SimplePrinter.java', tone: 'bad', note: 'three of four methods are fake', marks: { bad: [6, 10, 14] }, src:
+`public class SimplePrinter implements Machine {
+
+    public void print(Document d) { /* real */ }
+
+    public void scan(Document d) {
+        throw new UnsupportedOperationException();
+    }
+
+    public void fax(Document d) {
+        throw new UnsupportedOperationException();
+    }
+
+    public void staple(Document d) {
+        // does nothing — the user never finds out
+    }
+}` } },
+
+  { title: 'Split by role',
+    caption: 'Ask what each caller actually needs, and make an interface for that.',
+    bullets: [
+      'Each capability becomes its own small contract, named after the role.',
+      'A class can play as many roles as it truly supports — that is normal and healthy.',
+      'Small interfaces can always be combined later; a fat one can never be taken apart.'
+    ],
+    nodes: [
+      n('i1', 30, 30, 180, 62, { t: 'iface', tag: 'interface', l: 'Printer' }),
+      n('i2', 222, 30, 180, 62, { t: 'iface', tag: 'interface', l: 'Scanner' }),
+      n('i3', 414, 30, 180, 62, { t: 'iface', tag: 'interface', l: 'FaxMachine' }),
+      n('i4', 606, 30, 180, 62, { t: 'iface', tag: 'interface', l: 'Stapler' }),
+      n('all', 40, 300, 320, 68, { l: 'AllInOneMachine', sub: 'signs all four' }),
+      n('simple', 460, 300, 320, 68, { l: 'SimplePrinter', sub: 'signs one' })
+    ],
+    edges: [e('all', 'i1', { k: 'impl' }), e('all', 'i2', { k: 'impl' }),
+            e('all', 'i3', { k: 'impl' }), e('all', 'i4', { k: 'impl' }),
+            e('simple', 'i1', { k: 'impl' })],
+    code: { file: 'the four role interfaces', note: 'one capability each', src:
+`public interface Printer    { void print(Document d); }
+public interface Scanner    { void scan(Document d); }
+public interface FaxMachine { void fax(Document d); }
+public interface Stapler    { void staple(Document d); }
+
+// And when a pair genuinely travels together:
+public interface Copier extends Printer, Scanner { }` } },
+
+  { title: 'The good design', tone: 'good',
+    caption: 'Every class signs only the contracts it can honour.',
+    bullets: [
+      'No empty bodies. Nothing throws. Nothing lies about what it can do.',
+      'Adding <code>duplex()</code> to <code>Printer</code> now touches only classes that actually print.',
+      'A test fake for <code>Printer</code> implements one method instead of four.'
+    ],
+    nodes: [
+      n('i1', 30, 30, 180, 62, { t: 'iface', tag: 'interface', l: 'Printer' }),
+      n('i2', 222, 30, 180, 62, { t: 'iface', tag: 'interface', l: 'Scanner' }),
+      n('i3', 414, 30, 180, 62, { t: 'iface', tag: 'interface', l: 'FaxMachine' }),
+      n('i4', 606, 30, 180, 62, { t: 'iface', tag: 'interface', l: 'Stapler' }),
+      n('all', 40, 300, 320, 68, { s: 'good', l: 'AllInOneMachine', sub: 'four real implementations' }),
+      n('simple', 460, 300, 320, 68, { s: 'good', l: 'SimplePrinter', sub: 'one real implementation' })
+    ],
+    edges: [e('all', 'i1', { k: 'impl' }), e('all', 'i2', { k: 'impl' }),
+            e('all', 'i3', { k: 'impl' }), e('all', 'i4', { k: 'impl' }),
+            e('simple', 'i1', { k: 'impl' })],
+    code: { file: 'SimplePrinter.java', tone: 'good', note: 'the whole class', marks: { good: [1, 2, 3] }, src:
+`public class SimplePrinter implements Printer {
+    public void print(Document d) { /* real */ }
+}
+
+public class AllInOneMachine
+        implements Printer, Scanner, FaxMachine, Stapler {
+    public void print(Document d)  { /* real */ }
+    public void scan(Document d)   { /* real */ }
+    public void fax(Document d)    { /* real */ }
+    public void staple(Document d) { /* real */ }
+}` } },
+
+  { title: 'The signature becomes documentation', tone: 'good',
+    caption: 'A method that only prints now says so in its own parameter list.',
+    bullets: [
+      '<code>printReport(Printer)</code> tells you at a glance that nothing gets scanned or faxed.',
+      'A simple printer can be passed with no risk — the compiler guarantees it.',
+      'This is why ISP is called a client-side principle: the caller drives the shape of the contract.'
+    ],
+    nodes: [
+      n('caller', 40, 150, 340, 76, { s: 'new', l: 'printReport(Printer p)', sub: 'depends on one role only' }),
+      n('i1', 30, 30, 180, 62, { t: 'iface', s: 'abs', tag: 'interface', l: 'Printer' }),
+      n('i2', 222, 30, 180, 62, { t: 'iface', s: 'dim', tag: 'interface', l: 'Scanner' }),
+      n('i3', 414, 30, 180, 62, { t: 'iface', s: 'dim', tag: 'interface', l: 'FaxMachine' }),
+      n('i4', 606, 30, 180, 62, { t: 'iface', s: 'dim', tag: 'interface', l: 'Stapler' }),
+      n('all', 40, 300, 320, 68, { s: 'dim', l: 'AllInOneMachine' }),
+      n('simple', 460, 300, 320, 68, { s: 'good', l: 'SimplePrinter', sub: 'safe to pass in' }),
+      n('fake2', 440, 150, 340, 76, { t: 'note', s: 'good', l: 'test fake for Printer:<br>one method' })
+    ],
+    edges: [e('caller', 'i1', { s: 'good', label: 'needs only this' }),
+            e('simple', 'i1', { k: 'impl' }), e('all', 'i1', { k: 'impl' })],
+    code: { file: 'the caller, before and after', tone: 'good', note: 'the type now tells the truth', marks: { bad: [2], good: [5] }, src:
+`// before — a 4-method type says nothing about what is needed
+void printReport(Machine machine) { machine.print(report); }
+
+// after — the signature documents the requirement
+void printReport(Printer printer) { printer.print(report); }
+
+// and the test fake shrinks to this:
+Printer fake = doc -> printed.add(doc);` } }
+
+,
+
+  { title: 'Real-world shape', tone: 'good',
+    caption: 'The same idea as the employment contract from section 3.',
+    bullets: [
+      'One contract for everybody forces the robot to “sign” a lunch-break clause it cannot honour.',
+      'The payroll system trusted that clause, so it breaks the first time it reaches the robot.',
+      'Split the contract by clause: people sign all three, the robot signs one, nobody signs a lie.'
+    ],
+    nodes: [
+      n('bad', 50, 150, 320, 170, { t: 'real', s: 'break', em: '🤖', l: 'Robot signs the whole contract',
+        sub: 'work + lunch break + health check-up<br>two clauses it cannot honour' }),
+      n('c1', 500, 40, 270, 100, { t: 'real', s: 'good', em: '🧑‍🏭', l: 'Work clause',
+        sub: 'signed by people<br>and by robots' }),
+      n('c2', 500, 170, 270, 100, { t: 'real', s: 'good', em: '🍱', l: 'Lunch-break clause',
+        sub: 'signed by people only' }),
+      n('c3', 500, 300, 270, 100, { t: 'real', s: 'good', em: '🩺', l: 'Health check-up clause',
+        sub: 'signed by people only' })
+    ],
+    edges: [e('bad', 'c1', { s: 'good' }), e('bad', 'c2', { s: 'good' }), e('bad', 'c3', { s: 'good' })],
+    code: { file: 'the same idea, in two vocabularies', tone: 'good', note: 'contract → code', src:
+`//  one contract for everyone  ->  interface Machine (print, scan, fax, staple)
+//  "not applicable" clauses   ->  throw new UnsupportedOperationException()
+//  the payroll system         ->  a caller holding a Machine
+//
+//  work clause   -> interface Printer
+//  lunch clause  -> interface Scanner
+//  health clause -> interface FaxMachine
+//
+//  Nobody should have to sign a clause they cannot honour.` } }
+
+  ]
+});
+})();
+</script>
+
+<script>
+initQuiz({
+  mount: '#quiz',
+  reviewMount: '#quiz-review',
+  questions: [
+    {
+      level: 'Basic',
+      q: 'Which statement best describes the Interface Segregation Principle?',
+      options: [
+        'Every interface must contain exactly one method.',
+        'No class should be forced to depend on methods it does not use.',
+        'Interfaces should always be implemented by at least two classes.',
+        'A class should implement only one interface.'
+      ],
+      answer: 1,
+      why: 'ISP is about not forcing unnecessary methods on implementers or callers. It sets no fixed method count, and a healthy class often implements several small interfaces.',
+      review: { label: 'ISP → What Is It?', href: '#what-is-it' }
+    },
+    {
+      level: 'Basic',
+      q: 'What is a "fat interface"?',
+      options: [
+        'An interface whose methods have many parameters.',
+        'An interface implemented by many classes.',
+        'An interface with many unrelated methods, where most implementations only need a few of them.',
+        'An interface that extends more than one other interface.'
+      ],
+      answer: 2,
+      why: 'The problem is unrelated methods bundled together, so implementations end up with parts they cannot honour. Being widely implemented or extending other interfaces is not itself a problem.',
+      review: { label: 'ISP → What Is It?', href: '#what-is-it' }
+    },
+    {
+      level: 'Concept',
+      q: 'Which symptom most clearly signals an ISP violation?',
+      options: [
+        'An implementation with several empty methods or methods that throw UnsupportedOperationException.',
+        'An interface with a long name.',
+        'A class that implements three interfaces.',
+        'An interface in a different package from its implementations.'
+      ],
+      answer: 0,
+      why: 'Empty or throwing bodies mean the class was forced to promise something it cannot do — the interface is too big. Implementing three interfaces is normal and often exactly what ISP encourages.',
+      review: { label: 'ISP → In Very Simple Words', href: '#simple-words' }
+    },
+    {
+      level: 'Code',
+      q: 'What is the ISP problem here?',
+      code: '<span class="k">interface</span> <span class="t">Worker</span> {\n    <span class="k">void</span> work();\n    <span class="k">void</span> eat();\n}\n\n<span class="k">class</span> <span class="t">RobotWorker</span> <span class="k">implements</span> <span class="t">Worker</span> {\n    <span class="k">public void</span> work() { <span class="c">/* works */</span> }\n    <span class="k">public void</span> eat()  {\n        <span class="k">throw new</span> <span class="t">UnsupportedOperationException</span>();\n    }\n}',
+      options: [
+        'RobotWorker should extend HumanWorker instead.',
+        'The interface bundles two unrelated capabilities, so RobotWorker must promise something it cannot do.',
+        'The methods should return boolean instead of void.',
+        'Worker should be an abstract class.'
+      ],
+      answer: 1,
+      why: 'Working and eating are separate roles. Splitting them into Workable and Eatable lets a robot implement only what it can honour, and the compiler then prevents a robot from ever reaching the canteen code.',
+      review: { label: 'ISP → Simple Example', href: '#simple-example' }
+    },
+    {
+      level: 'Concept',
+      q: 'How is ISP different from SRP?',
+      options: [
+        'They are the same principle under two names.',
+        'SRP asks how many reasons a class has to change; ISP asks whether an interface forces methods on implementers that they do not need.',
+        'SRP applies to interfaces and ISP applies to classes.',
+        'ISP applies only to abstract classes.'
+      ],
+      answer: 1,
+      why: 'They share an instinct — keep things focused — but target different things. SRP is about the implementation and its reasons to change; ISP is about the contract and what it forces on those who sign it.',
+      review: { label: 'ISP → Core Concept', href: '#core' }
+    },
+    {
+      level: 'Concept',
+      q: 'An interface has six methods and every single implementation genuinely uses all six. Does this violate ISP?',
+      options: [
+        'Yes, six methods is too many for one interface.',
+        'Yes, unless it is split into six one-method interfaces.',
+        'No, because no implementer is forced to provide anything it does not need.',
+        'No, but only if all implementations are in the same package.'
+      ],
+      answer: 2,
+      why: 'ISP counts forced dependencies, not methods. If nothing is fake and no caller depends on more than it uses, the interface is the right size.',
+      review: { label: 'ISP → Common Misconceptions', href: '#misconceptions' }
+    },
+    {
+      level: 'Concept',
+      q: 'How does a fat interface cause LSP violations?',
+      options: [
+        'It does not; the two principles are unrelated.',
+        'Implementations that cannot honour part of the interface throw or do nothing, so they are no longer safely substitutable.',
+        'It makes classes too large to substitute.',
+        'It forces the use of abstract classes, which LSP forbids.'
+      ],
+      answer: 1,
+      why: 'A caller holding the interface trusts every method to work. When one implementation throws for half of them, substitution is unsafe and callers start writing instanceof checks. Fat interfaces are one of the main causes of LSP breaks.',
+      review: { label: 'ISP → Why Does It Exist?', href: '#why' }
+    },
+    {
+      level: 'Code',
+      q: 'Compare these two signatures. What did the second one gain?',
+      code: '<span class="c">// before</span>\n<span class="k">void</span> printReport(<span class="t">Machine</span> machine)  { machine.print(report); }\n\n<span class="c">// after</span>\n<span class="k">void</span> printReport(<span class="t">Printer</span> printer)  { printer.print(report); }',
+      options: [
+        'It runs faster because Printer has fewer methods.',
+        'The signature now documents exactly what the method needs, and any Printer can be passed safely.',
+        'It removes the need for the Machine interface anywhere in the system.',
+        'Nothing — the two are equivalent.'
+      ],
+      answer: 1,
+      why: 'A reader of the second version knows immediately that nothing will be scanned or faxed, and a simple printer can be passed without risk. Method count has no effect on runtime speed, and other code may still legitimately need richer types.',
+      review: { label: 'ISP → Improved Design', href: '#improved-design' }
+    },
+    {
+      level: 'Practical',
+      q: 'Why does the existence of MouseAdapter (which provides empty bodies for MouseListener\'s five methods) hint at a design smell?',
+      options: [
+        'Because adapter classes are slower than interfaces.',
+        'Because it exists purely so implementers can avoid methods they do not need — which is the fat-interface problem.',
+        'Because it uses inheritance, which is always wrong.',
+        'Because MouseListener should be a class, not an interface.'
+      ],
+      answer: 1,
+      why: 'If people routinely need a helper that fills in blanks, the interface was asking for more than most callers can supply. Splitting it by role would remove the need for the adapter entirely.',
+      review: { label: 'ISP → Real-World Usage', href: '#real-world' }
+    },
+    {
+      level: 'Practical',
+      q: 'Do Java 8 default methods solve the fat-interface problem?',
+      options: [
+        'Yes, implementations no longer need to write those methods.',
+        'Yes, provided the default method throws a clear exception.',
+        'No — they remove the compile error but the type still promises behaviour the class does not provide.',
+        'No, because default methods cannot be overridden.'
+      ],
+      answer: 2,
+      why: 'A default method that throws or does nothing just moves the lie from the class into the interface. Callers holding the type still believe the method works. Defaults are genuinely useful for evolving an interface, but not as a cover for a broken contract.',
+      review: { label: 'ISP → Common Mistakes', href: '#mistakes' }
+    },
+    {
+      level: 'Scenario',
+      q: 'A ReportService only reads orders, but it depends on OrderRepository, which also exposes save() and deleteAll(). What does ISP suggest?',
+      options: [
+        'Nothing — depending on extra methods is harmless as long as they are not called.',
+        'Extract an OrderReader interface with the read methods, and have ReportService depend on that.',
+        'Make save() and deleteAll() private in the repository.',
+        'Make ReportService implement OrderRepository.'
+      ],
+      answer: 1,
+      why: 'ISP is a client-side principle: the report service should depend only on what it uses. A narrower type also makes it impossible for that service to delete data by accident, and its test fake shrinks to the read methods.',
+      review: { label: 'ISP → Real-World Usage', href: '#real-world' }
+    },
+    {
+      level: 'Practical',
+      q: 'A developer splits every interface in the project so each has exactly one method, including methods that are always implemented and used together. What is the result?',
+      options: [
+        'Perfect ISP compliance.',
+        'A swarm of tiny types with no benefit, since nothing was being forced on anyone.',
+        'Better runtime performance.',
+        'Automatic LSP compliance.'
+      ],
+      answer: 1,
+      why: 'ISP addresses forced dependencies. If every implementation already needed all the methods, splitting adds names and imports and removes nothing. Methods that always travel together belong together.',
+      review: { label: 'ISP → Common Mistakes', href: '#mistakes' }
+    },
+    {
+      level: 'Concept',
+      q: 'ISP says interfaces should be designed around what?',
+      options: [
+        'Everything the largest implementation is capable of.',
+        'What the callers actually need — the roles they depend on.',
+        'The database tables the data comes from.',
+        'The number of classes in the package.'
+      ],
+      answer: 1,
+      why: 'Designing from the biggest implementation produces a fat interface by construction. Starting from caller needs gives you role interfaces such as Printer, Comparable or OrderReader, each of which any class can honour fully.',
+      review: { label: 'ISP → Core Concept', href: '#core' }
+    },
+    {
+      level: 'Practical',
+      q: 'Which JDK interface is the clearest example of ISP done well?',
+      options: [
+        'java.sql.Connection, with dozens of methods.',
+        'java.lang.Runnable, with a single run() method that any class can implement.',
+        'java.util.List, which mixes reading and structural modification.',
+        'javax.servlet.Servlet, which mixes lifecycle and request handling.'
+      ],
+      answer: 1,
+      why: 'Runnable asks for exactly one capability, so nothing is ever forced on an implementer, and lambdas work with it for the same reason. Connection is the well-known counter-example, where drivers throw SQLFeatureNotSupportedException for unsupported parts.',
+      review: { label: 'ISP → Real-World Usage', href: '#real-world' }
+    },
+    {
+      level: 'Scenario',
+      q: 'You need a component that both prints and scans. You already have small Printer and Scanner interfaces. What is the cleanest option?',
+      options: [
+        'Go back to a single fat Machine interface.',
+        'Take both interfaces as separate parameters, or declare interface Copier extends Printer, Scanner.',
+        'Duplicate the print method into the Scanner interface.',
+        'Use instanceof checks at runtime to find a machine that does both.'
+      ],
+      answer: 1,
+      why: 'Small interfaces compose easily — you can require two of them, or declare a combined type when the pair genuinely travels together. A fat interface, by contrast, can never be taken apart by a caller that needs less.',
+      review: { label: 'ISP → Improved Design', href: '#improved-design' }
+    },
+    {
+      level: 'Practical',
+      q: 'How does ISP make unit testing easier?',
+      options: [
+        'It removes the need for test doubles entirely.',
+        'A fake for a one-role interface implements one method, instead of stubbing out twenty unrelated ones.',
+        'It makes tests run in parallel.',
+        'It allows tests to skip the interface and use the concrete class.'
+      ],
+      answer: 1,
+      why: 'The size of a hand-written fake follows the size of the interface. Narrow dependencies also make the test state what the code under test really needs, which is documentation in itself.',
+      review: { label: 'ISP → Improved Design', href: '#improved-design' }
+    },
+    {
+      level: 'Code',
+      q: 'Which implementation shows an ISP violation?',
+      fixedOrder: true,
+      code: '<span class="c">// A</span>\n<span class="k">class</span> <span class="t">Csv</span> <span class="k">implements</span> <span class="t">Exporter</span> { <span class="k">public</span> <span class="t">byte</span>[] export(<span class="t">Data</span> d) { <span class="c">/* real */</span> } }\n\n<span class="c">// B</span>\n<span class="k">class</span> <span class="t">ReadOnlyRepo</span> <span class="k">implements</span> <span class="t">Repository</span> {\n    <span class="k">public</span> <span class="t">Item</span> find(<span class="k">long</span> id) { <span class="c">/* real */</span> }\n    <span class="k">public void</span> save(<span class="t">Item</span> i)  { <span class="k">throw new</span> <span class="t">UnsupportedOperationException</span>(); }\n    <span class="k">public void</span> delete(<span class="k">long</span> id) { <span class="c">/* does nothing */</span> }\n}\n\n<span class="c">// C</span>\n<span class="k">class</span> <span class="t">Timer</span> <span class="k">implements</span> <span class="t">Runnable</span> { <span class="k">public void</span> run() { <span class="c">/* real */</span> } }',
+      options: [
+        'A — it implements only one method.',
+        'B — two of its three methods are fake, so the contract is too big for this class.',
+        'C — Runnable is too small to be useful.',
+        'None of them.'
+      ],
+      answer: 1,
+      why: 'B was forced to promise writing and deleting, which it cannot do; the silent delete is the more dangerous of the two, because callers are never told. Splitting Repository into a reader and a writer role fixes it.',
+      review: { label: 'ISP → Bad Design', href: '#bad-design' }
+    },
+    {
+      level: 'Interview',
+      q: 'Adding one method to a fat interface implemented by seven classes causes what problem?',
+      options: [
+        'Nothing, since Java allows interfaces to grow.',
+        'All seven classes must be edited, including the ones that will only throw or do nothing.',
+        'The interface can no longer be used with generics.',
+        'The seven classes must be merged into one.'
+      ],
+      answer: 1,
+      why: 'A shared contract couples every implementer to every change in it. That ripple is one of the practical costs ISP avoids: with role interfaces, only classes that actually gain the new capability are touched.',
+      review: { label: 'ISP → Why Does It Exist?', href: '#why' }
+    },
+    {
+      level: 'Interview',
+      q: 'Why is ISP called a "client-side" principle?',
+      options: [
+        'Because it applies only to front-end code.',
+        'Because interfaces should be shaped by what callers need, not by what an implementation happens to offer.',
+        'Because clients must implement all the interfaces.',
+        'Because it only matters in client-server systems.'
+      ],
+      answer: 1,
+      why: 'The original wording is that clients should not be forced to depend on methods they do not use. Shaping interfaces around caller needs is what produces role interfaces such as Printer or OrderReader.',
+      review: { label: 'ISP → Core Concept', href: '#core' }
+    },
+    {
+      level: 'Scenario',
+      q: 'A team keeps a 12-method interface but adds an AbstractMachineAdapter base class with empty bodies so new implementations "only override what they need". Is the ISP problem solved?',
+      options: [
+        'Yes, no class is forced to write unnecessary methods any more.',
+        'Yes, because abstract classes are exempt from ISP.',
+        'No — callers holding the interface still believe all 12 methods work, so the runtime lie remains.',
+        'No, but only because Java allows single inheritance.'
+      ],
+      answer: 2,
+      why: 'The adapter hides the symptom at the implementation side while the contract still over-promises to every caller. It also burns the single inheritance slot, which is a real but secondary cost.',
+      review: { label: 'ISP → Common Mistakes', href: '#mistakes' }
+    }
+  ]
+});
+</script>
+</body>
+</html>
