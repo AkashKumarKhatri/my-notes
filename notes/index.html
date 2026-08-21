@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>my-notes — engineering knowledge base</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <button class="icon-btn" id="menu-toggle" type="button" aria-label="Toggle menu">☰</button>
+  <a class="brand" href="index.html">my<span>-notes</span></a>
+  <span class="crumb">Home</span>
+  <span class="spacer"></span>
+  <a class="icon-btn" href="../index.html">← Portfolio</a>
+  <button class="icon-btn" id="theme-toggle" type="button">☾ Dark</button>
+</header>
+
+<div class="layout">
+<nav class="sidebar">
+  <h4>Topics</h4>
+  <ul>
+    <li><a href="index.html" class="current">Home</a></li>
+  </ul>
+
+  <h4>SOLID</h4>
+  <ul>
+    <li><a href="../solid/index.html">Overview &amp; Combined Test</a></li>
+    <li><a href="../solid/srp.html">S — Single Responsibility</a></li>
+    <li><a href="../solid/ocp.html">O — Open/Closed</a></li>
+    <li><a href="../solid/lsp.html">L — Liskov Substitution</a></li>
+    <li><a href="../solid/isp.html">I — Interface Segregation</a></li>
+    <li><a href="../solid/dip.html">D — Dependency Inversion</a></li>
+  </ul>
+</nav>
+
+<main class="content">
+
+<h1>my-notes</h1>
+<p class="lede">A personal engineering knowledge base, written for the version of me who has forgotten this topic six months from now.</p>
+
+<h2 style="border-top:0; margin-top:26px">SOLID Principles</h2>
+
+<div class="cards">
+  <a class="card" href="../solid/index.html">
+    <span class="card-tag">Start here</span>
+    <h3>Overview</h3>
+    <p>What SOLID is, how the five principles hold each other up, and a combined test covering all of them.</p>
+  </a>
+  <a class="card" href="../solid/srp.html">
+    <span class="card-tag">S</span>
+    <h3>Single Responsibility</h3>
+    <p>A class should have one main job — one main reason to change.</p>
+  </a>
+  <a class="card" href="../solid/ocp.html">
+    <span class="card-tag">O</span>
+    <h3>Open/Closed</h3>
+    <p>Add new behaviour by adding new code, not by editing tested code.</p>
+  </a>
+  <a class="card" href="../solid/lsp.html">
+    <span class="card-tag">L</span>
+    <h3>Liskov Substitution</h3>
+    <p>A subclass must keep every promise its parent made.</p>
+  </a>
+  <a class="card" href="../solid/isp.html">
+    <span class="card-tag">I</span>
+    <h3>Interface Segregation</h3>
+    <p>Don’t force a class to implement methods it doesn’t need.</p>
+  </a>
+  <a class="card" href="../solid/dip.html">
+    <span class="card-tag">D</span>
+    <h3>Dependency Inversion</h3>
+    <p>Business rules should depend on interfaces, not on databases and frameworks.</p>
+  </a>
+</div>
+
+<h2>How each topic is structured</h2>
+
+<p>Every topic follows the same 21-section path, so revision always feels the same. You never have to hunt for where the Java example or the interview answer lives.</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>#</th><th>Section</th><th>What it gives you</th></tr>
+  <tr><td>1–4</td><td>What Is It · In Very Simple Words · Real-Life Analogy · Why Does It Exist</td><td>The plain-English idea before any jargon.</td></tr>
+  <tr><td>5–6</td><td>Core Concept · Transition Diagram</td><td>The technical explanation, plus one picture of the before/after and a step-by-step animated walkthrough.</td></tr>
+  <tr><td>7–11</td><td>Simple Example · Java Example · Bad Design · Improved Design · How the Design Changed</td><td>Real code, the wrong way first, then the fix and what actually changed.</td></tr>
+  <tr><td>12–14</td><td>Real-World Usage · Common Mistakes · Common Misconceptions</td><td>Where you have already met it, and where people go wrong.</td></tr>
+  <tr><td>15–16</td><td>Interview Questions · Interview Answer</td><td>What gets asked, and a ready answer.</td></tr>
+  <tr><td>17–18</td><td>Quick Revision · Deep Revision</td><td>A 30-second refresher and a fuller one.</td></tr>
+  <tr><td>19</td><td>Related Topics</td><td>Links to everything connected.</td></tr>
+  <tr><td>20–21</td><td>Knowledge Test · Test Review</td><td>15–20 MCQs with hidden answers, a score, and a full review of your mistakes.</td></tr>
+</table>
+</div>
+
+<h2>How to use the tests</h2>
+
+<ol>
+  <li>Read the topic top to bottom once. Don’t skip the diagram or the walkthrough.</li>
+  <li>Take the test <b>without scrolling back</b>. Each question hides its answer until you submit it.</li>
+  <li>Submit each answer one at a time — you get the verdict and the explanation immediately.</li>
+  <li>When all questions are answered, press <b>Show Result</b> for your score and a full review.</li>
+  <li>Every question you get wrong links straight back to the section that explains it. Go there, then take the test again.</li>
+</ol>
+
+<div class="note">
+  <span class="note-title">Scoring bands</span>
+  <p><b>90–100%</b> Excellent · <b>75–89%</b> Good · <b>60–74%</b> Needs Revision · <b>below 60%</b> Review the Topic Again</p>
+  <p>Nothing is stored anywhere. Reload the page and the test is fresh — the options are shuffled every attempt, so you can’t pass by remembering positions.</p>
+</div>
+
+<h2>Suggested order</h2>
+
+<ol>
+  <li><a href="../solid/index.html">Overview</a> — get the map first, but skip its combined test for now.</li>
+  <li><a href="../solid/srp.html">SRP</a> → <a href="../solid/ocp.html">OCP</a> → <a href="../solid/lsp.html">LSP</a> → <a href="../solid/isp.html">ISP</a> → <a href="../solid/dip.html">DIP</a>, taking each test as you go.</li>
+  <li>Come back to the <a href="../solid/index.html#test">combined test</a> last — it mixes all five deliberately, because telling them apart is the hard part.</li>
+</ol>
+
+<p class="foot">my-notes · plain HTML, CSS and JavaScript · works offline, no backend, nothing stored</p>
+
+</main>
+</div>
+
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

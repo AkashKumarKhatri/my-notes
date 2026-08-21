@@ -3,124 +3,324 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>my-notes — engineering knowledge base</title>
+<title>Akash Kumar Khatri — Principal Software Engineer</title>
+<meta name="description" content="Principal Software Engineer — portfolio, experience and selected work.">
 <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/portfolio.css">
 </head>
 <body>
 
-<header class="topbar">
-  <button class="icon-btn" id="menu-toggle" type="button" aria-label="Toggle menu">☰</button>
-  <a class="brand" href="index.html">my<span>-notes</span></a>
-  <span class="crumb">Home</span>
-  <span class="spacer"></span>
-  <button class="icon-btn" id="theme-toggle" type="button">☾ Dark</button>
-</header>
+<!-- ==========================================================
+     EVERYTHING IN [SQUARE BRACKETS] IS A PLACEHOLDER.
+     Search the file for "[" and replace each one with the real
+     thing, then delete the <i class="pf-todo"> wrappers.
+     ========================================================== -->
 
-<div class="layout">
-<nav class="sidebar">
-  <h4>Topics</h4>
-  <ul>
-    <li><a href="index.html" class="current">Home</a></li>
-  </ul>
-
-  <h4>SOLID</h4>
-  <ul>
-    <li><a href="solid/index.html">Overview &amp; Combined Test</a></li>
-    <li><a href="solid/srp.html">S — Single Responsibility</a></li>
-    <li><a href="solid/ocp.html">O — Open/Closed</a></li>
-    <li><a href="solid/lsp.html">L — Liskov Substitution</a></li>
-    <li><a href="solid/isp.html">I — Interface Segregation</a></li>
-    <li><a href="solid/dip.html">D — Dependency Inversion</a></li>
-  </ul>
+<nav class="pf-nav">
+  <a class="pf-mark" href="index.html">Akash Kumar Khatri</a>
+  <div class="pf-links">
+    <a href="#about">About</a>
+    <a href="#skills">Skills</a>
+    <a href="#experience">Experience</a>
+    <a href="#projects">Projects</a>
+    <a href="#education">Education</a>
+    <a href="notes/index.html">Notes</a>
+    <a class="pf-cta" href="#contact">Contact</a>
+    <button class="icon-btn" id="theme-toggle" type="button" style="margin-left:6px">☾ Dark</button>
+  </div>
 </nav>
 
-<main class="content">
+<!-- ===================== HERO ===================== -->
+<header class="pf-hero">
+  <div class="pf-hero-in">
 
-<h1>my-notes</h1>
-<p class="lede">A personal engineering knowledge base, written for the version of me who has forgotten this topic six months from now.</p>
+    <div class="pf-photo">
+      <!-- Drop your photo at assets/img/profile.jpg (square, 400×400 or larger).
+           Until then the initials circle shows automatically. -->
+      <img src="assets/img/profile.jpg" alt="Akash Kumar Khatri"
+           onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+      <div class="pf-initials" aria-hidden="true">AK</div>
+    </div>
 
-<h2 style="border-top:0; margin-top:26px">SOLID Principles</h2>
+    <div>
+      <p class="pf-eyebrow">Principal Software Engineer</p>
+      <h1 class="pf-name">Akash Kumar Khatri</h1>
+      <p class="pf-role">
+        Principal Software Engineer
+        <span class="pf-at">· <i class="pf-todo">[Current company]</i></span>
+      </p>
+      <p class="pf-tagline">
+        <i class="pf-todo">[One or two lines: what you build, for whom, and what you are known for.
+        Example: "I design and lead backend platforms for digital banking — Java, Spring Boot and
+        event-driven systems handling millions of transactions a day."]</i>
+      </p>
 
-<div class="cards">
-  <a class="card" href="solid/index.html">
-    <span class="card-tag">Start here</span>
-    <h3>Overview</h3>
-    <p>What SOLID is, how the five principles hold each other up, and a combined test covering all of them.</p>
-  </a>
-  <a class="card" href="solid/srp.html">
-    <span class="card-tag">S</span>
-    <h3>Single Responsibility</h3>
-    <p>A class should have one main job — one main reason to change.</p>
-  </a>
-  <a class="card" href="solid/ocp.html">
-    <span class="card-tag">O</span>
-    <h3>Open/Closed</h3>
-    <p>Add new behaviour by adding new code, not by editing tested code.</p>
-  </a>
-  <a class="card" href="solid/lsp.html">
-    <span class="card-tag">L</span>
-    <h3>Liskov Substitution</h3>
-    <p>A subclass must keep every promise its parent made.</p>
-  </a>
-  <a class="card" href="solid/isp.html">
-    <span class="card-tag">I</span>
-    <h3>Interface Segregation</h3>
-    <p>Don’t force a class to implement methods it doesn’t need.</p>
-  </a>
-  <a class="card" href="solid/dip.html">
-    <span class="card-tag">D</span>
-    <h3>Dependency Inversion</h3>
-    <p>Business rules should depend on interfaces, not on databases and frameworks.</p>
-  </a>
-</div>
+      <div class="pf-actions">
+        <a class="pf-btn primary" href="mailto:kkatriakash@gmail.com">✉ Email me</a>
+        <a class="pf-btn" href="https://github.com/AkashKumarKhatri" target="_blank" rel="noopener">GitHub</a>
+        <a class="pf-btn" href="[your LinkedIn URL]" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
 
-<h2>How each topic is structured</h2>
+  </div>
+</header>
 
-<p>Every topic follows the same 21-section path, so revision always feels the same. You never have to hunt for where the Java example or the interview answer lives.</p>
+<!-- ===================== QUICK FACTS ===================== -->
+<section class="pf-facts">
+  <div class="pf-fact"><b><i class="pf-todo">[N]</i>+</b><span>years building software</span></div>
+  <div class="pf-fact"><b><i class="pf-todo">[N]</i></b><span>engineers mentored / led</span></div>
+  <div class="pf-fact"><b><i class="pf-todo">[N]</i></b><span>systems in production</span></div>
+  <div class="pf-fact"><b><i class="pf-todo">[X]</i></b><span><i class="pf-todo">[your headline metric]</i></span></div>
+</section>
 
-<div class="table-wrap">
-<table>
-  <tr><th>#</th><th>Section</th><th>What it gives you</th></tr>
-  <tr><td>1–4</td><td>What Is It · In Very Simple Words · Real-Life Analogy · Why Does It Exist</td><td>The plain-English idea before any jargon.</td></tr>
-  <tr><td>5–6</td><td>Core Concept · Transition Diagram</td><td>The technical explanation, plus one picture of the before/after.</td></tr>
-  <tr><td>7–11</td><td>Simple Example · Java Example · Bad Design · Improved Design · How the Design Changed</td><td>Real code, the wrong way first, then the fix and what actually changed.</td></tr>
-  <tr><td>12–14</td><td>Real-World Usage · Common Mistakes · Common Misconceptions</td><td>Where you have already met it, and where people go wrong.</td></tr>
-  <tr><td>15–16</td><td>Interview Questions · Interview Answer</td><td>What gets asked, and a ready answer.</td></tr>
-  <tr><td>17–18</td><td>Quick Revision · Deep Revision</td><td>A 30-second refresher and a fuller one.</td></tr>
-  <tr><td>19</td><td>Related Topics</td><td>Links to everything connected.</td></tr>
-  <tr><td>20–21</td><td>Knowledge Test · Test Review</td><td>15–20 MCQs with hidden answers, a score, and a full review of your mistakes.</td></tr>
-</table>
-</div>
+<div class="pf-wrap">
 
-<h2>How to use the tests</h2>
+  <!-- ===================== ABOUT ===================== -->
+  <section class="pf-section" id="about">
+    <h2>About</h2>
+    <div class="pf-rule"></div>
+    <div class="pf-prose">
+      <p><i class="pf-todo">[Paragraph 1 — who you are and what you do now. Keep it concrete:
+      the domain you work in, the scale you work at, and the kind of problems you own.]</i></p>
 
-<ol>
-  <li>Read the topic top to bottom once. Don’t skip the diagram.</li>
-  <li>Take the test <b>without scrolling back</b>. Each question hides its answer until you submit it.</li>
-  <li>Submit each answer one at a time — you get the verdict and the explanation immediately.</li>
-  <li>When all questions are answered, press <b>Show Result</b> for your score and a full review.</li>
-  <li>Every question you get wrong links straight back to the section that explains it. Go there, then take the test again.</li>
-</ol>
+      <p><i class="pf-todo">[Paragraph 2 — what makes you Principal rather than Senior. This is the
+      part recruiters read closely: architecture ownership, technical direction across teams,
+      mentoring, decisions you are accountable for.]</i></p>
 
-<div class="note">
-  <span class="note-title">Scoring bands</span>
-  <p><b>90–100%</b> Excellent · <b>75–89%</b> Good · <b>60–74%</b> Needs Revision · <b>below 60%</b> Review the Topic Again</p>
-  <p>Nothing is stored anywhere. Reload the page and the test is fresh.</p>
-</div>
+      <p><i class="pf-todo">[Paragraph 3 — optional. What you care about in engineering, or what you
+      are looking for next.]</i></p>
+    </div>
+  </section>
 
-<h2>Suggested order</h2>
+  <!-- ===================== SKILLS ===================== -->
+  <section class="pf-section" id="skills">
+    <h2>Skills</h2>
+    <div class="pf-rule"></div>
+    <p class="pf-sub">Replace these tags with your real stack — delete any group that doesn't apply.</p>
 
-<ol>
-  <li><a href="solid/index.html">Overview</a> — get the map first, but skip its combined test for now.</li>
-  <li><a href="solid/srp.html">SRP</a> → <a href="solid/ocp.html">OCP</a> → <a href="solid/lsp.html">LSP</a> → <a href="solid/isp.html">ISP</a> → <a href="solid/dip.html">DIP</a>, taking each test as you go.</li>
-  <li>Come back to the <a href="solid/index.html#test">combined test</a> last — it mixes all five deliberately, because telling them apart is the hard part.</li>
-</ol>
+    <div class="pf-skills">
+      <div class="pf-skill">
+        <h3>Languages</h3>
+        <div class="pf-tags">
+          <span class="pf-tag">Java</span>
+          <span class="pf-tag">SQL</span>
+          <span class="pf-tag">JavaScript</span>
+          <span class="pf-tag">[…]</span>
+        </div>
+      </div>
 
-<p class="foot">my-notes · plain HTML, CSS and JavaScript · works offline, no backend, nothing stored</p>
+      <div class="pf-skill">
+        <h3>Frameworks</h3>
+        <div class="pf-tags">
+          <span class="pf-tag">Spring Boot</span>
+          <span class="pf-tag">Hibernate / JPA</span>
+          <span class="pf-tag">[…]</span>
+        </div>
+      </div>
 
-</main>
+      <div class="pf-skill">
+        <h3>Data &amp; messaging</h3>
+        <div class="pf-tags">
+          <span class="pf-tag">Oracle</span>
+          <span class="pf-tag">PostgreSQL</span>
+          <span class="pf-tag">Kafka</span>
+          <span class="pf-tag">Redis</span>
+          <span class="pf-tag">[…]</span>
+        </div>
+      </div>
+
+      <div class="pf-skill">
+        <h3>Platform &amp; tooling</h3>
+        <div class="pf-tags">
+          <span class="pf-tag">Docker</span>
+          <span class="pf-tag">Kubernetes</span>
+          <span class="pf-tag">CI/CD</span>
+          <span class="pf-tag">[…]</span>
+        </div>
+      </div>
+
+      <div class="pf-skill">
+        <h3>Architecture</h3>
+        <div class="pf-tags">
+          <span class="pf-tag">Microservices</span>
+          <span class="pf-tag">Event-driven</span>
+          <span class="pf-tag">Domain-driven design</span>
+          <span class="pf-tag">[…]</span>
+        </div>
+      </div>
+
+      <div class="pf-skill">
+        <h3>Leadership</h3>
+        <div class="pf-tags">
+          <span class="pf-tag">Technical direction</span>
+          <span class="pf-tag">Mentoring</span>
+          <span class="pf-tag">Code review culture</span>
+          <span class="pf-tag">[…]</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== EXPERIENCE ===================== -->
+  <section class="pf-section" id="experience">
+    <h2>Experience</h2>
+    <div class="pf-rule"></div>
+    <p class="pf-sub">Newest first. Write outcomes, not duties — what changed because you were there.</p>
+
+    <div class="pf-timeline">
+
+      <!-- ---- copy this block for each role ---- -->
+      <article class="pf-job">
+        <div class="pf-job-head">
+          <h3>Principal Software Engineer</h3>
+          <span class="pf-when"><i class="pf-todo">[Mon YYYY — Present]</i></span>
+        </div>
+        <p class="pf-where"><i class="pf-todo">[Company]</i> · <i class="pf-todo">[City]</i></p>
+        <ul>
+          <li><i class="pf-todo">[Achievement with a number — "cut checkout latency from 900ms to 120ms
+          by replacing X with Y".]</i></li>
+          <li><i class="pf-todo">[Architecture or technical-direction decision you owned, and why it mattered.]</i></li>
+          <li><i class="pf-todo">[Something about people — mentoring, standards, review culture, hiring.]</i></li>
+        </ul>
+      </article>
+
+      <article class="pf-job">
+        <div class="pf-job-head">
+          <h3><i class="pf-todo">[Senior Software Engineer]</i></h3>
+          <span class="pf-when"><i class="pf-todo">[Mon YYYY — Mon YYYY]</i></span>
+        </div>
+        <p class="pf-where"><i class="pf-todo">[Company]</i> · <i class="pf-todo">[City]</i></p>
+        <ul>
+          <li><i class="pf-todo">[Achievement]</i></li>
+          <li><i class="pf-todo">[Achievement]</i></li>
+        </ul>
+      </article>
+
+      <article class="pf-job">
+        <div class="pf-job-head">
+          <h3><i class="pf-todo">[Software Engineer]</i></h3>
+          <span class="pf-when"><i class="pf-todo">[Mon YYYY — Mon YYYY]</i></span>
+        </div>
+        <p class="pf-where"><i class="pf-todo">[Company]</i> · <i class="pf-todo">[City]</i></p>
+        <ul>
+          <li><i class="pf-todo">[Achievement]</i></li>
+          <li><i class="pf-todo">[Achievement]</i></li>
+        </ul>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ===================== PROJECTS ===================== -->
+  <section class="pf-section" id="projects">
+    <h2>Selected work</h2>
+    <div class="pf-rule"></div>
+    <p class="pf-sub">Three or four is plenty. Problem → what you did → what it produced.</p>
+
+    <div class="pf-projects">
+
+      <!-- ---- copy this block for each project ---- -->
+      <article class="pf-project">
+        <p class="pf-problem">The problem</p>
+        <h3><i class="pf-todo">[Project name]</i></h3>
+        <p><i class="pf-todo">[What was broken or needed, and the constraint that made it hard —
+        scale, legacy system, regulation, deadline.]</i></p>
+        <p><i class="pf-todo">[What you designed or built, and the key decision you made.]</i></p>
+        <p class="pf-outcome"><i class="pf-todo">[Outcome with a number.]</i></p>
+        <div class="pf-tags">
+          <span class="pf-tag">[Tech]</span>
+          <span class="pf-tag">[Tech]</span>
+          <span class="pf-tag">[Tech]</span>
+        </div>
+      </article>
+
+      <article class="pf-project">
+        <p class="pf-problem">The problem</p>
+        <h3><i class="pf-todo">[Project name]</i></h3>
+        <p><i class="pf-todo">[Context and constraint.]</i></p>
+        <p><i class="pf-todo">[Your approach.]</i></p>
+        <p class="pf-outcome"><i class="pf-todo">[Outcome with a number.]</i></p>
+        <div class="pf-tags">
+          <span class="pf-tag">[Tech]</span>
+          <span class="pf-tag">[Tech]</span>
+        </div>
+      </article>
+
+      <article class="pf-project">
+        <p class="pf-problem">Side project</p>
+        <h3>my-notes — engineering knowledge base</h3>
+        <p>A dependency-free static site for long-term revision: every topic follows the same
+        21-section template, with animated before/after design walkthroughs and a 20-question
+        test that shuffles its options on every attempt.</p>
+        <p>Built with plain HTML, CSS and JavaScript on purpose — no build step, so it still
+        works years from now with no toolchain to reinstall.</p>
+        <p class="pf-outcome">Live, and covering all five SOLID principles</p>
+        <div class="pf-tags">
+          <span class="pf-tag">HTML</span>
+          <span class="pf-tag">CSS</span>
+          <span class="pf-tag">Vanilla JS</span>
+          <span class="pf-tag">Vercel</span>
+        </div>
+        <p style="margin-top:12px"><a href="notes/index.html">Open the notes →</a></p>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ===================== EDUCATION ===================== -->
+  <section class="pf-section" id="education">
+    <h2>Education &amp; certifications</h2>
+    <div class="pf-rule"></div>
+
+    <div class="pf-two">
+      <div>
+        <h3 style="font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 12px">Education</h3>
+        <div class="pf-entry">
+          <h3><i class="pf-todo">[Degree, e.g. BS Computer Science]</i></h3>
+          <p class="pf-meta"><i class="pf-todo">[University]</i> · <i class="pf-todo">[YYYY — YYYY]</i></p>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 12px">Certifications &amp; awards</h3>
+        <div class="pf-entry">
+          <h3><i class="pf-todo">[Certification name]</i></h3>
+          <p class="pf-meta"><i class="pf-todo">[Issuer]</i> · <i class="pf-todo">[YYYY]</i></p>
+        </div>
+        <div class="pf-entry">
+          <h3><i class="pf-todo">[Award or recognition]</i></h3>
+          <p class="pf-meta"><i class="pf-todo">[Issuer]</i> · <i class="pf-todo">[YYYY]</i></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CONTACT ===================== -->
+  <section class="pf-section" id="contact">
+    <h2>Contact</h2>
+    <div class="pf-rule"></div>
+
+    <div class="pf-contact">
+      <h3>Let's talk</h3>
+      <p><i class="pf-todo">[One line — what you're open to: roles, consulting, speaking, or just a chat.]</i></p>
+      <div class="pf-actions">
+        <a class="pf-btn primary" href="mailto:kkatriakash@gmail.com">kkatriakash@gmail.com</a>
+        <a class="pf-btn" href="https://github.com/AkashKumarKhatri" target="_blank" rel="noopener">GitHub</a>
+        <a class="pf-btn" href="[your LinkedIn URL]" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+
+    <p class="pf-foot">
+      <span>© <span id="pf-year">2026</span> Akash Kumar Khatri</span>
+      <span class="spacer"></span>
+      <a href="notes/index.html">Engineering notes</a>
+      <a href="https://github.com/AkashKumarKhatri/my-notes" target="_blank" rel="noopener">Source</a>
+    </p>
+  </section>
+
 </div>
 
 <script src="assets/js/site.js"></script>
+<script>document.getElementById('pf-year').textContent = new Date().getFullYear();</script>
 </body>
 </html>
